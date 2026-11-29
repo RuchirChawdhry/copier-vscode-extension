@@ -1,0 +1,15 @@
+import * as vscode from "vscode";
+export const id = "[[ extension_id ]]";
+export function settings(): { enabled: boolean } {
+  return {enabled:vscode.workspace.getConfiguration(id).get<boolean>("enabled",true)};
+}
+export function initialize(context: vscode.ExtensionContext): vscode.LogOutputChannel {
+  const log = vscode.window.createOutputChannel(id,{log:true});
+  context.subscriptions.push(log,vscode.workspace.onDidChangeConfiguration(e=>{
+    if(e.affectsConfiguration(id)) log.info("Configuration changed",settings());
+  }));
+  void context.globalState.update("lastActivation",new Date().toISOString());
+  return log;
+}
+export const workspaceState = (context:vscode.ExtensionContext) => context.workspaceState;
+export const secrets = (context:vscode.ExtensionContext) => context.secrets;

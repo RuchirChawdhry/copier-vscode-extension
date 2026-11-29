@@ -1,6 +1,13 @@
 import * as vscode from "vscode";
+import { id, initialize } from "./core";
+{# imports #}
 export function activate(context: vscode.ExtensionContext): void {
-  context.subscriptions.push(vscode.commands.registerCommand("[[ extension_id ]].hello", () => {
-    void vscode.window.showInformationMessage("Hello from [[ extension_id ]]");
+  const log = initialize(context);
+  const start = performance.now();
+  context.subscriptions.push(vscode.commands.registerCommand(id+".hello", () => {
+    void vscode.window.showInformationMessage("Hello from "+id);
   }));
+  {# registration #}
+  log.info("Activated", {durationMs:performance.now()-start});
 }
+export function deactivate(): void {}
