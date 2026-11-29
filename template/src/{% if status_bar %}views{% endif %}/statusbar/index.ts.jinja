@@ -1,0 +1,4 @@
+import * as vscode from "vscode";
+export function register(context:vscode.ExtensionContext):void {
+  {% if not native_ui %}const item=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);item.text="Ready";item.show();context.subscriptions.push(item);{% else %}void context;{% endif %}
+}

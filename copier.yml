@@ -53,3 +53,6 @@ virtual_filesystem:
 context_menus:
   type: bool
   default: "[[ preset != 'minimal' ]]"
+status_bar:
+  type: bool
+  default: "[[ native_ui ]]"
