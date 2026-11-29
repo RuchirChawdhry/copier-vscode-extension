@@ -35,6 +35,7 @@
 {% if webview %}, {"command":"[[ extension_id ]].dashboard","title":"[[ extension_id ]]: Open dashboard"}{% endif %}
 {% if file_watcher %}, {"command":"[[ extension_id ]].index","title":"[[ extension_id ]]: Show file index"}{% endif %}
 {% if terminal %}, {"command":"[[ extension_id ]].capture","title":"[[ extension_id ]]: Copy last shell execution"},{"command":"[[ extension_id ]].demoTerminal","title":"[[ extension_id ]]: Open demo terminal"}{% endif %}
+{% if virtual_filesystem %}, {"command":"[[ extension_id ]].report","title":"[[ extension_id ]]: Open virtual report"},{"command":"[[ extension_id ]].virtual","title":"[[ extension_id ]]: Open virtual file"}{% endif %}
 {# commands #}]
     , "configuration": {"title":"[[ project_name ]]","properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]].activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]].panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
