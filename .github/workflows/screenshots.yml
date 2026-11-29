@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   capture:
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3298d3d8a46d889da57bbde6acb3cad7c8be316b
     with:
       runner: windows-latest
       preset: full
