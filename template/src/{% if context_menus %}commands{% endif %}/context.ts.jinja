@@ -1,8 +1,24 @@
 import * as vscode from "vscode";
 import { id } from "../core";
 
+export function describe(value: unknown): unknown {
+  if (vscode.Uri.isUri(value)) return { uri: value.toString(), scheme: value.scheme };
+  if (Array.isArray(value)) return value.map(describe);
+  if (value === null || typeof value !== "object") return value ?? null;
+  const fields = Object.entries(value).filter(([key, entry]) =>
+    ["id", "name", "label", "lineNumber", "index", "webviewSection", "webviewId", "extensionId"].includes(key) &&
+    ["string", "number", "boolean"].includes(typeof entry)
+  );
+  return { ...Object.fromEntries(fields), keys: Object.keys(value) };
+}
+
 export function register(context: vscode.ExtensionContext): void {
-  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.inspect", () => {
-    void vscode.window.showInformationMessage("Context action");
-  }));
+  const report = vscode.window.createOutputChannel(id + " Context");
+  const inspect = (...args: unknown[]) => {
+    const result = args.map(describe);
+    report.appendLine(JSON.stringify(result, null, 2));
+    report.show(true);
+    return result;
+  };
+  context.subscriptions.push(report, vscode.commands.registerCommand(id + ".context.inspect", inspect));
 }
