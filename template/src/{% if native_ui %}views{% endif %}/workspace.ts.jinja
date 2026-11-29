@@ -8,6 +8,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Tree
   readonly dropped: Node[] = [];
   private readonly changes = new vscode.EventEmitter<Node | undefined>();
   readonly onDidChangeTreeData = this.changes.event;
+  filter = "";
   readonly roots: Node[] = [{label:"Workspace",directory:true},{label:"Commands",directory:true},{label:"Diagnostics",directory:true}];
   readonly checked = new Set<Node>();
   private readonly children = new Map<Node,Node[]>();
@@ -34,7 +35,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Tree
   async getChildren(node?: Node): Promise<Node[]> {
     if (!node) return this.roots;
     const cached = this.children.get(node);
-    if (cached) return cached;
+    if (cached) return cached.filter(child=>child.directory||child.label.toLowerCase().includes(this.filter));
     let result: Node[] = [];
     if (node.uri && node.directory) {
       const entries = await vscode.workspace.fs.readDirectory(node.uri);
@@ -47,9 +48,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Tree
       result = [{label:"Ready",parent:node}];
     }
     this.children.set(node,result);
-    return result;
-  }
-  getTreeItem(node: Node): vscode.TreeItem {
+    return result.filter(child=>child.directory||child.label.toLowerCase().includes(this.filter));(node: Node): vscode.TreeItem {
     const item = new vscode.TreeItem(node.label,node.directory?vscode.TreeItemCollapsibleState.Collapsed:vscode.TreeItemCollapsibleState.None);
     item.contextValue="example";
     if(node.uri&&!node.directory) item.checkboxState=this.checked.has(node)?vscode.TreeItemCheckboxState.Checked:vscode.TreeItemCheckboxState.Unchecked;
