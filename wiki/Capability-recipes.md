@@ -22,3 +22,5 @@ Modules exist only when enabled. Use the VS Code manifest as the source of truth
 - [Native UI](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Native-UI)
 
 [Back to Home](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Home)
+
+- [Status Bar recipes](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Status-Bar)

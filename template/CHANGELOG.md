@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Independent Status Bar examples and optional notebook cell actions.
+
 ## 0.3.2
 
 - Ubuntu-only generated extension CI.

@@ -2,7 +2,7 @@
 
 The gallery is refreshed only by manually running [Workbench screenshots](https://github.com/RuchirChawdhry/copier-vscode-extension/actions/workflows/screenshots.yml). Capture uses Microsoft WinApp CLI v0.8.0 and the VS Code 1.148.0 development host HWND, not a desktop capture. CI uses the pinned public tickets-editor checkout and generated fixtures; no changes are pushed to tickets-editor.
 
-All 44 original screenshot names are preserved. The capture report and gallery inventory are machine-readable. Routine Ubuntu CI and releases validate the last successful capture without starting Windows capture. Newly added scenarios can be released before a manual capture; the gallery represents the last successful capture, not necessarily the current revision. To add scenarios, update gallery.json and the harness together. The next manual run must capture all declared scenarios before publication.
+The 44 original screenshots are preserved; 12 additional Status Bar scenarios are declared for the next manual capture. The capture report and gallery inventory are machine-readable. Routine Ubuntu CI and releases validate the last successful capture without starting Windows capture. Newly added scenarios can be released before a manual capture; the gallery represents the last successful capture, not necessarily the current revision. To add scenarios, update gallery.json and the harness together. The next manual run must capture all declared scenarios before publication.
 
 ## Workbench
 
@@ -81,6 +81,20 @@ All 44 original screenshot names are preserved. The capture report and gallery i
 ## Statusbar
 
 - [status bar](statusbar/37-status-bar.png)
+
+Pending next manual capture:
+- `statusbar/45-statusbar-alignment.png`
+- `statusbar/46-statusbar-compact.png`
+- `statusbar/47-statusbar-tooltip.png`
+- `statusbar/48-statusbar-launcher.png`
+- `statusbar/49-statusbar-progress.png`
+- `statusbar/50-statusbar-warning.png`
+- `statusbar/51-statusbar-error.png`
+- `statusbar/52-statusbar-message.png`
+- `statusbar/53-statusbar-visibility.png`
+- `statusbar/54-statusbar-settings.png`
+- `statusbar/55-statusbar-notebook.png`
+- `statusbar/56-statusbar-light.png`
 
 ## Notifications
 

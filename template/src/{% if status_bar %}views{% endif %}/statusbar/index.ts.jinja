@@ -1,0 +1,32 @@
+import * as vscode from "vscode";
+import { id } from "../../core";
+import { renderWorkspace } from "./workspace";
+import { renderEditor } from "./editor";
+{% if terminal or task_provider %}import { registerActivity } from "./activity";{% endif %}
+import { registerMessages } from "./messages";
+import { registerOperation } from "./progress";
+import { registerActions } from "../../commands/statusbar";
+
+export function register(context:vscode.ExtensionContext):void {
+  const left=vscode.window.createStatusBarItem(id+".statusBar.workspace",vscode.StatusBarAlignment.Left,50);
+  const right=vscode.window.createStatusBarItem(id+".statusBar.editor",vscode.StatusBarAlignment.Right,50);
+  left.name="[[ extension_id ]]: Workspace";right.name="[[ extension_id ]]: Editor";
+  left.command=id+".statusBar.launcher";
+  right.command={command:id+".statusBar.inspect",title:"Inspect editor",arguments:["editor"]};
+  registerActions(context);
+  {% if terminal or task_provider %}const refreshActivity=registerActivity(context);{% endif %}
+  registerMessages(context);
+  const operation=registerOperation(context);
+  operation.setVisible(true);
+  function refresh():void {
+    const settings=vscode.workspace.getConfiguration(id+".statusBar");
+    const enabled=settings.get("enabled",true),compact=settings.get("compact",false);
+    renderWorkspace(left,compact);renderEditor(right,compact);
+    if(enabled&&settings.get("showWorkspace",true))left.show();else left.hide();
+    if(enabled&&settings.get("showEditor",true)&&vscode.window.activeTextEditor)right.show();else right.hide();
+    operation.setVisible(enabled&&settings.get("showProgress",true));
+    {% if terminal or task_provider %}refreshActivity();{% endif %}
+  }
+  context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh),vscode.workspace.onDidChangeTextDocument(event=>{if(event.document===vscode.window.activeTextEditor?.document)refresh();}),vscode.workspace.onDidSaveTextDocument(document=>{if(document===vscode.window.activeTextEditor?.document){refresh();if(vscode.workspace.getConfiguration(id+".statusBar").get("enabled",true))vscode.window.setStatusBarMessage("$(check) Document saved",1500);}}),vscode.workspace.onDidChangeConfiguration(event=>{if(event.affectsConfiguration(id+".statusBar"))refresh();}),vscode.window.onDidChangeActiveColorTheme(refresh),vscode.workspace.onDidGrantWorkspaceTrust(refresh));
+  refresh();
+}

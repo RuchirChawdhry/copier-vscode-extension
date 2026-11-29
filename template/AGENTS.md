@@ -16,3 +16,5 @@
 - When context menus are enabled, see docs/context-menus.md. Do not use workbench internals in extension runtime code. Screenshot automation is test-only.
 
 - Native UI examples: see docs/native-ui.md when native_ui is enabled. Keep native views, commands, decorations and theme modules separate. Do not add application business logic to the template.
+
+- Status Bar: when status_bar is enabled, use docs/statusbar.md. Keep items small, use stable IDs, dispose resources, prefer native events and explicitly allowlist tooltip commands. Never trigger Windows screenshots from ordinary CI.

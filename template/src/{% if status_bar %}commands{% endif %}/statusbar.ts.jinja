@@ -1,0 +1,26 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export function launcherActions():{label:string;command:string}[]{
+  return [
+    {label:"Inspect workspace",command:id+".statusBar.inspect"},
+    {label:"Configure status bar",command:id+".statusBar.settings"},
+    {% if native_ui %}{label:"Explore workspace",command:id+".revealTree"},{label:"Select resources",command:id+".pickMultiple"},{% endif %}
+    {% if webview %}{label:"Open dashboard",command:id+".dashboard"},{% endif %}
+    {% if terminal %}{label:"Open demo terminal",command:id+".demoTerminal"},{% endif %}
+    {% if file_watcher %}{label:"Inspect file index",command:id+".index"},{% endif %}
+    {label:"Open output",command:"workbench.action.output.toggleOutput"}
+  ];
+}
+
+export function registerActions(context:vscode.ExtensionContext):void {
+  context.subscriptions.push(
+    vscode.commands.registerCommand(id+".statusBar.launcher",async()=>{const selected=await vscode.window.showQuickPick(launcherActions(),{title:"Extension actions"});if(selected)await vscode.commands.executeCommand(selected.command);}),
+    vscode.commands.registerCommand(id+".statusBar.inspect",async(scope:"workspace"|"editor"="workspace")=>{
+      const value=scope==="workspace"?{scope,folders:vscode.workspace.workspaceFolders?.map(folder=>folder.uri.toString())??[]}:{scope,uri:vscode.window.activeTextEditor?.document.uri.toString()};
+      void vscode.window.showInformationMessage(JSON.stringify(value));
+      return value;
+    }),
+    vscode.commands.registerCommand(id+".statusBar.settings",()=>vscode.commands.executeCommand("workbench.action.openSettings",id+".statusBar"))
+  );
+}

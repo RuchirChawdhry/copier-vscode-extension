@@ -77,7 +77,7 @@ def test_native_interaction_generation(tmp_path, preset, enabled):
     run_copy(str(ROOT), tmp_path, data={"preset":preset,"native_ui":enabled}, defaults=True, vcs_ref="HEAD")
     contributes = json.loads((tmp_path / "package.json").read_text())["contributes"]
     commands = {entry["command"] for entry in contributes["commands"]}
-    assert (tmp_path / "src" / "views").is_dir() == enabled
+    assert (tmp_path / "src" / "views" / "workspace.ts").is_file() == enabled
     assert (tmp_path / "src" / "commands" / "quick-input.ts").is_file() == enabled
     assert (tmp_path / "resources" / "marker.svg").is_file() == enabled
     assert ("example-extension.pickMultiple" in commands) == enabled
@@ -85,3 +85,23 @@ def test_native_interaction_generation(tmp_path, preset, enabled):
     assert ("secondarySidebar" in contributes.get("viewsContainers", {})) == enabled
     assert ("viewsWelcome" in contributes) == enabled
     assert ("colors" in contributes) == enabled
+
+@pytest.mark.parametrize("preset", ["minimal", "native", "visual", "developer", "full"])
+@pytest.mark.parametrize("enabled", [True, False])
+def test_status_bar_generation(tmp_path, preset, enabled):
+    run_copy(str(ROOT), tmp_path, data={"preset":preset,"status_bar":enabled}, defaults=True, vcs_ref="HEAD")
+    manifest = json.loads((tmp_path / "package.json").read_text())["contributes"]
+    commands = {entry["command"] for entry in manifest["commands"]}
+    settings = manifest["configuration"]["properties"]
+    assert (tmp_path / "src/views/statusbar").is_dir() == enabled
+    assert (tmp_path / "src/commands/statusbar.ts").is_file() == enabled
+    assert ("example-extension.statusBar.launcher" in commands) == enabled
+    assert ("example-extension.statusBar.enabled" in settings) == enabled
+    assert (tmp_path / "src/notebooks/statusbar.ts").is_file() == (enabled and preset == "full")
+    assert (tmp_path / "src/views/statusbar/activity.ts").is_file() == (enabled and preset in ("developer","full"))
+    if not enabled:
+        assert not any(".statusBar." in command for command in commands)
+        assert not any(".statusBar." in key for key in settings)
+    if preset == "minimal":
+        assert (tmp_path / "src/views").is_dir() == enabled
+        assert not (tmp_path / "src/native.ts").exists()

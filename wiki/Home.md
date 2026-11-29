@@ -33,3 +33,5 @@ The first dependency installation creates the project lockfile. Commit it before
 Use the full showcase as a reference, not as a requirement for minimal projects.
 
 See [GitHub Releases](https://github.com/RuchirChawdhry/copier-vscode-extension/releases) for published versions.
+
+- [Status Bar recipes](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Status-Bar)

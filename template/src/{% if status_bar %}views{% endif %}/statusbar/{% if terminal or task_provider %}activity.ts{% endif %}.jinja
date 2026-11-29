@@ -1,0 +1,25 @@
+import * as vscode from "vscode";
+import { id } from "../../core";
+
+export function registerActivity(context:vscode.ExtensionContext):()=>void{
+  const item=vscode.window.createStatusBarItem(id+".statusBar.activity",vscode.StatusBarAlignment.Left,48);
+  item.name=id+": Execution";
+  item.command="workbench.action.terminal.focus";
+  const running=new Set<object>();
+  let last="";
+  const refresh=()=>{
+    const settings=vscode.workspace.getConfiguration(id+".statusBar");
+    item.text=running.size?"$(loading~spin) "+running.size+" running":last;
+    item.tooltip=running.size+" active executions";
+    item.accessibilityInformation={label:item.text.replace(/\$\([^)]+\)/g,"").trim(),role:"button"};
+    if(item.text&&settings.get("enabled",true)&&settings.get("showActivity",true))item.show();else item.hide();
+  };
+  context.subscriptions.push(item,
+    {% if terminal %}vscode.window.onDidStartTerminalShellExecution(event=>{running.add(event.execution);item.command="workbench.action.terminal.focus";refresh();}),
+    vscode.window.onDidEndTerminalShellExecution(event=>{running.delete(event.execution);last=event.exitCode===undefined?"$(info) Shell finished":event.exitCode===0?"$(check) Shell completed":"$(warning) Shell exit "+event.exitCode;refresh();}),{% endif %}
+    {% if task_provider %}vscode.tasks.onDidStartTask(event=>{running.add(event.execution);item.command="workbench.action.tasks.showLog";refresh();}),
+    vscode.tasks.onDidEndTaskProcess(event=>{last=event.exitCode===0?"$(check) Task completed":"$(info) Task exit "+(event.exitCode??"unknown");refresh();}),
+    vscode.tasks.onDidEndTask(event=>{running.delete(event.execution);if(!last)last="$(info) Task finished";refresh();}),{% endif %}
+    vscode.workspace.onDidChangeConfiguration(event=>{if(event.affectsConfiguration(id+".statusBar"))refresh();}));
+  return refresh;
+}

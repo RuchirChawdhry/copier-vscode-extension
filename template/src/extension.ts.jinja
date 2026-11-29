@@ -12,6 +12,8 @@ import { id, initialize } from "./core";
 {% if testing_provider %}import { register as testing } from "./testing";{% endif %}
 {% if virtual_filesystem %}import { register as filesystem } from "./filesystem";{% endif %}
 {% if context_menus %}import { register as contextMenus } from "./commands/context";{% endif %}
+{% if status_bar %}import { register as statusBar } from "./views/statusbar";{% endif %}
+{% if notebook and status_bar %}import { register as cellStatusBar } from "./notebooks/statusbar";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -31,6 +33,8 @@ export function activate(context: vscode.ExtensionContext): void {
 {% if testing_provider %}  testing(context);{% endif %}
 {% if virtual_filesystem %}  filesystem(context);{% endif %}
 {% if context_menus %}  contextMenus(context);{% endif %}
+{% if status_bar %}  statusBar(context);{% endif %}
+{% if notebook and status_bar %}  cellStatusBar(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }
