@@ -22,7 +22,7 @@ export async function run():Promise<void>{
  const uri = vscode.Uri.file(resolve(extension.extensionPath, "examples", "example.example.json"));
  const other = vscode.Uri.file(resolve(extension.extensionPath, "examples", "demo.recipe.md"));
  assert.deepEqual(await vscode.commands.executeCommand(prefix + "resource", uri), [{uri:uri.toString(),scheme:uri.scheme}]);
- assert.deepEqual(await vscode.commands.executeCommand(prefix + "selection", uri, [uri, other]), [[{uri:uri.toString(),scheme:uri.scheme},{uri:other.toString(),scheme:other.scheme}]]);
+ assert.deepEqual(await vscode.commands.executeCommand(prefix + "selection", uri, [uri, other]), [ [{uri:uri.toString(),scheme:uri.scheme},{uri:other.toString(),scheme:other.scheme}] ]);
  assert.deepEqual(await vscode.commands.executeCommand(prefix + "inspect", {label:"Workspace"}), [{label:"Workspace",keys:["label"]}]);
  assert.equal(await vscode.commands.executeCommand(prefix + "toggle"), false);
  assert.equal(await vscode.commands.executeCommand(prefix + "toggle"), true);
