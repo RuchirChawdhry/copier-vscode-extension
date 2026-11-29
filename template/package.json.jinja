@@ -82,6 +82,7 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].editSelection","title":"[[ extension_id ]]: Replace selected text"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].snippet","title":"[[ extension_id ]]: Insert example snippet"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].workspaceEdit","title":"[[ extension_id ]]: Append to selected files"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].markResource","title":"[[ extension_id ]]: Toggle file decoration","icon":"$(tag)"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
