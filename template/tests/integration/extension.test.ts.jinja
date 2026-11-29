@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 {% if native_ui %}import { WorkspaceTree } from "../../src/views/workspace";
 import { ResourceDecorations } from "../../src/views/decorations";
 import { validateLabel } from "../../src/commands/quick-input";{% endif %}
+{% if status_bar %}import { StatusOperation } from "../../src/views/statusbar/progress";
+import { launcherActions } from "../../src/commands/statusbar";
+import { renderWorkspace } from "../../src/views/statusbar/workspace";
+import { renderEditor } from "../../src/views/statusbar/editor";{% endif %}
+{% if status_bar and notebook %}import { CellStatus } from "../../src/notebooks/statusbar";{% endif %}
 import { screenshots } from "./screenshots";
 {% if context_menus %}import { resolve } from "node:path";{% endif %}
 export async function run():Promise<void>{
@@ -75,6 +80,38 @@ export async function run():Promise<void>{
  assert.deepEqual(Buffer.from(await vscode.workspace.fs.readFile(target)),bytes);
  await assert.rejects(Promise.resolve(vscode.workspace.fs.stat(source)));
  await vscode.workspace.fs.delete(target);
+ {% endif %}
+ {% if status_bar %}
+ const op=new StatusOperation();
+ assert.equal(op.snapshot().state,"ready");
+ op.render("warning");assert.equal(op.snapshot().background,"statusBarItem.warningBackground");
+ op.render("error");assert.equal(op.snapshot().background,"statusBarItem.errorBackground");
+ const started=op.start(3,10);assert.equal(op.snapshot().state,"working");op.cancel();assert.equal(await started,"ready");
+ assert.equal(await op.start(2,5),"success");
+ assert.equal(op.snapshot().background,undefined);op.dispose();
+ const demo=vscode.window.createStatusBarItem("test.status",vscode.StatusBarAlignment.Left,50);
+ renderWorkspace(demo);assert.ok(demo.text.includes("workspace folders"));
+ assert.deepEqual((demo.tooltip as vscode.MarkdownString).isTrusted,{enabledCommands:["[[ extension_id ]].statusBar.inspect","[[ extension_id ]].statusBar.settings"]});
+ renderWorkspace(demo,true);assert.ok(demo.text.startsWith("$(folder)"));assert.ok(demo.accessibilityInformation?.label);
+ const statusDoc=await vscode.workspace.openTextDocument({content:"example",language:"plaintext"});
+ const statusEditor=await vscode.window.showTextDocument(statusDoc);
+ statusEditor.selection=new vscode.Selection(0,0,0,3);renderEditor(demo);
+ assert.ok(demo.text.includes("3 selected"));demo.dispose();
+ assert.ok(launcherActions().every(action=>commands.includes(action.command)||action.command.startsWith("workbench.")));
+ assert.equal(launcherActions().some(action=>action.command.endsWith(".dashboard")),{% if webview %}true{% else %}false{% endif %});
+ const statusCommand="[[ extension_id ]].statusBar.";
+ assert.equal((await vscode.commands.executeCommand<{state:string}>(statusCommand+"state","warning"))?.state,"warning");
+ await vscode.commands.executeCommand(statusCommand+"state","ready");
+ await vscode.commands.executeCommand(statusCommand+"persistentMessage");await vscode.commands.executeCommand(statusCommand+"clearMessage");
+ await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+ {% endif %}
+ {% if notebook and status_bar %}
+ const notebookDoc=await vscode.workspace.openNotebookDocument("[[ extension_id ]].notebook",new vscode.NotebookData([new vscode.NotebookCellData(vscode.NotebookCellKind.Code,"echo example","shellscript")]));
+ const cellStatus=new CellStatus();
+ const cellItems=cellStatus.provideCellStatusBarItems(notebookDoc.cellAt(0));
+ assert.equal(cellItems.length,2);
+ assert.equal(cellItems[1]?.alignment,vscode.NotebookCellStatusBarAlignment.Right);
+ cellStatus.dispose();
  {% endif %}
  if(process.env.SCREENSHOT_DIR&&process.platform==="win32") await screenshots(extension.extensionPath,process.env.SCREENSHOT_DIR);
 }
