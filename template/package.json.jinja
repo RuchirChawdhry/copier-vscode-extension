@@ -75,6 +75,9 @@
 {% if context_menus %}, "scm/resourceGroup/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
 {% if context_menus %}, "timeline/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
 {% if context_menus %}, "extension/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "debug/variables/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "debug/watch/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "debug/callstack/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
 {# context menus #}
 }{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
