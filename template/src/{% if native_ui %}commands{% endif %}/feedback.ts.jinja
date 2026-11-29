@@ -19,6 +19,19 @@ export function registerFeedback(context:vscode.ExtensionContext):void{
   }
   context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
   refresh();
+  const progressExample=(location:vscode.ProgressLocation|string)=>vscode.window.withProgress({location,title:"Inspecting resources",cancellable:true},async(progress,token)=>{
+    for(let step=0;step<12;step++){
+      if(token.isCancellationRequested)return false;
+      progress.report({increment:100/12,message:"Step "+(step+1)+" of 12"});
+      await new Promise(resolve=>setTimeout(resolve,350));
+    }
+    return true;
+  });
+  context.subscriptions.push(
+    vscode.commands.registerCommand(id+".progress",()=>progressExample(vscode.ProgressLocation.Notification)),
+    vscode.commands.registerCommand(id+".windowProgress",()=>progressExample(vscode.ProgressLocation.Window)),
+    vscode.commands.registerCommand(id+".viewProgress",()=>progressExample(id+".tree"))
+  );
   const output=vscode.window.createOutputChannel(id+" Messages");
   context.subscriptions.push(output,
     vscode.commands.registerCommand(id+".notify",async()=>{

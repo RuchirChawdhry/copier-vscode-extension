@@ -69,6 +69,9 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].warn","title":"[[ extension_id ]]: Show warning"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].error","title":"[[ extension_id ]]: Show error"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].confirm","title":"[[ extension_id ]]: Confirm operation"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].progress","title":"[[ extension_id ]]: Show cancellable progress"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].windowProgress","title":"[[ extension_id ]]: Show window progress"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].viewProgress","title":"[[ extension_id ]]: Show tree progress"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
