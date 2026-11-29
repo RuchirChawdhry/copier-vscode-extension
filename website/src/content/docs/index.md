@@ -4,6 +4,14 @@ title: Getting started
 
 Generate desktop VS Code extensions using TypeScript, pnpm, esbuild and optional Svelte.
 
+## Documentation
+
+- [Capability recipes](./recipes/)
+- [Native context menus](./context-menus/)
+- [Native UI](./native-ui/)
+- [GitHub Wiki](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Home)
+- [Repository](https://github.com/RuchirChawdhry/copier-vscode-extension)
+
 ## Generate
 
 ```sh
@@ -24,4 +32,4 @@ Run `task test:all` for unit and extension-host tests.
 The first dependency installation creates the project lockfile. Commit it before subsequent frozen installs.
 Use the full showcase as a reference, not as a requirement for minimal projects.
 
-Release status: v0.1.0 candidate. Check Actions for validation evidence.
+See [GitHub Releases](https://github.com/RuchirChawdhry/copier-vscode-extension/releases) for published versions.

@@ -23,3 +23,9 @@ The native_ui Copier flag enables the following minimal examples. Disable it to 
 | Welcome view | src/native.ts | Toggle welcome view |
 
 Keep command registration in the extension host. Register disposable objects with the extension context. Use stable APIs. The screenshot harness uses workbench internals only for test automation, never in runtime. Do not write to real files without explicit user action. Use context keys to control contribution visibility. Test native providers with the extension host rather than mocking the entire VS Code API.
+
+## Related pages
+
+- [Home](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Home)
+- [Capability recipes](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Capability-recipes)
+- [Native context menus](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Context-menus)
