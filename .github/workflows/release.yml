@@ -16,19 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest, windows-latest]
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3298d3d8a46d889da57bbde6acb3cad7c8be316b
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
       runner: ${{ matrix.runner }}
       render-template: true
       preset: full
-  minimum-version:
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3298d3d8a46d889da57bbde6acb3cad7c8be316b
-    with:
-      render-template: true
-      preset: full
-      vscode-version: '1.146.0'
+      vscode-version: '1.148.0'
   publish:
-    needs: [validate, minimum-version]
+    needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: write

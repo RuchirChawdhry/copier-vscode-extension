@@ -46,15 +46,9 @@ jobs:
       matrix:
         runner: [ubuntu-latest, windows-latest]
         preset: [minimal, native, visual, developer, full]
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
       runner: ${{ matrix.runner }}
       preset: ${{ matrix.preset }}
       render-template: true
-  minimum-version:
-    needs: contracts
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
-    with:
-      preset: full
-      render-template: true
-      vscode-version: '1.146.0'
+      vscode-version: '1.148.0'
