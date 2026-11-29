@@ -121,7 +121,7 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("34-quick-pick-actions",async()=>{void command(id+".pickMultiple");await ui.bounds(".quick-input-widget","Workspace");await ui.hover(".quick-input-widget .monaco-list-row","Workspace");await ui.bounds(".quick-input-widget .quick-input-action");});
    await scene("35-input-validation",async()=>{void command(id+".inputExample");await ui.bounds(".quick-input-widget");await ui.type("a");await ui.bounds(".quick-input-widget","Enter at least three characters");});
    await scene("36-secondary-sidebar",async()=>{await command("workbench.view.extension."+id+"-secondary");await ui.bounds(".part.auxiliarybar .monaco-list-row","Workspace");});
-   await scene("37-status-bar",async()=>{await open(source);await ui.bounds(".part.statusbar","workspace folders");});
+   {% if status_bar %}await scene("37-status-bar",async()=>{await open(source);await ui.bounds(".part.statusbar","workspace folders");});{% endif %}
    await scene("38-notification-actions",async()=>{void command(id+".notify");await ui.bounds(".notifications-toasts","Resource inspection complete");});
    await scene("39-progress",async()=>{void command(id+".progress");await ui.bounds(".notifications-toasts","Inspecting resources");});
    await delay(4500);
@@ -131,6 +131,35 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("43-welcome-view",async()=>{await command("workbench.view.extension."+id+"-activity");assert.equal(await command(id+".toggleEmpty"),true);await ui.bounds(".part.sidebar","No resources to display.");});
    await command(id+".toggleEmpty");
    await scene("44-high-contrast",async()=>{await theme.update("colorTheme","Default High Contrast",vscode.ConfigurationTarget.Global);await delay(600);assert.equal(vscode.window.activeColorTheme.kind,vscode.ColorThemeKind.HighContrast);await open(source);});
+   {% endif %}
+   {% if status_bar %}
+   const status=id+".statusBar.";
+   const statusSettings=vscode.workspace.getConfiguration(id+".statusBar");
+   const compactBefore=statusSettings.inspect<boolean>("compact")?.globalValue;
+   const durationBefore=statusSettings.inspect<number>("messageDuration")?.globalValue;
+   try{
+     await theme.update("colorTheme","Dark Modern",vscode.ConfigurationTarget.Global);
+     await scene("45-statusbar-alignment",async()=>{await open(source);await ui.bounds(".part.statusbar","workspace folders");await ui.bounds(".part.statusbar","Ln ");});
+     await scene("46-statusbar-compact",async()=>{await statusSettings.update("compact",true,vscode.ConfigurationTarget.Global);await ui.bounds(".part.statusbar .statusbar-item","workspace folders");});
+     await statusSettings.update("compact",false,vscode.ConfigurationTarget.Global);
+     await scene("47-statusbar-tooltip",async()=>{await ui.hover(".part.statusbar .statusbar-item","workspace folders");await ui.bounds(".monaco-hover","Workspace status");});
+     await scene("48-statusbar-launcher",async()=>{await ui.click(".part.statusbar .statusbar-item","workspace folders");await ui.bounds(".quick-input-widget","Extension actions");});
+     await scene("49-statusbar-progress",async()=>{void command(status+"start");await ui.bounds(".part.statusbar","Processing");});
+     await command(status+"cancel");await delay(350);
+     await scene("50-statusbar-warning",async()=>{await command(status+"state","warning");await ui.bounds(".part.statusbar","Attention required");});
+     await scene("51-statusbar-error",async()=>{await command(status+"state","error");await ui.bounds(".part.statusbar","Operation failed");});
+     await command(status+"state","ready");
+     await scene("52-statusbar-message",async()=>{await statusSettings.update("messageDuration",10000,vscode.ConfigurationTarget.Global);await command(status+"message");await ui.bounds(".part.statusbar","Example completed");});
+     await command(status+"clearMessage");
+     await scene("53-statusbar-visibility",async()=>{await ui.click(".part.statusbar .statusbar-item","workspace folders","right");await ui.bounds(".monaco-menu","Workspace");});
+     await scene("54-statusbar-settings",async()=>{await command(status+"settings");await ui.bounds(".settings-editor","Status Bar");});
+     {% if notebook %}await scene("55-statusbar-notebook",async()=>{const doc=await vscode.workspace.openNotebookDocument(uri("example.shellnb"));await vscode.window.showNotebookDocument(doc);await ui.bounds(".notebook-editor","Copy output");});{% endif %}
+     await scene("56-statusbar-light",async()=>{await theme.update("colorTheme","Light Modern",vscode.ConfigurationTarget.Global);await open(source);await delay(600);assert.equal(vscode.window.activeColorTheme.kind,vscode.ColorThemeKind.Light);await ui.bounds(".part.statusbar","workspace folders");});
+   }finally{
+     await statusSettings.update("compact",compactBefore,vscode.ConfigurationTarget.Global);
+     await statusSettings.update("messageDuration",durationBefore,vscode.ConfigurationTarget.Global);
+     await command(status+"clearMessage");
+   }
    {% endif %}
  }finally{
    ui.close();

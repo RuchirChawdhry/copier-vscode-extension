@@ -42,5 +42,17 @@
   "41-file-decorations": "filesystem/41-file-decorations.png",
   "42-editor-decorations": "editors/42-editor-decorations.png",
   "43-welcome-view": "views/43-welcome-view.png",
-  "44-high-contrast": "workbench/44-high-contrast.png"
+  "44-high-contrast": "workbench/44-high-contrast.png",
+  "45-statusbar-alignment": "statusbar/45-statusbar-alignment.png",
+  "46-statusbar-compact": "statusbar/46-statusbar-compact.png",
+  "47-statusbar-tooltip": "statusbar/47-statusbar-tooltip.png",
+  "48-statusbar-launcher": "statusbar/48-statusbar-launcher.png",
+  "49-statusbar-progress": "statusbar/49-statusbar-progress.png",
+  "50-statusbar-warning": "statusbar/50-statusbar-warning.png",
+  "51-statusbar-error": "statusbar/51-statusbar-error.png",
+  "52-statusbar-message": "statusbar/52-statusbar-message.png",
+  "53-statusbar-visibility": "statusbar/53-statusbar-visibility.png",
+  "54-statusbar-settings": "statusbar/54-statusbar-settings.png",
+  "55-statusbar-notebook": "statusbar/55-statusbar-notebook.png",
+  "56-statusbar-light": "statusbar/56-statusbar-light.png"
 }
