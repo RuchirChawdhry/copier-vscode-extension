@@ -41,3 +41,31 @@ def test_view_containers(tmp_path, preset):
         for container in containers:
             assert all(c.isalnum() or c in "_-" for c in container["id"])
             assert container["id"] in contributes["views"]
+
+@pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.parametrize("preset", ["minimal", "native", "visual", "developer", "full"])
+def test_context_menu_generation(tmp_path, preset, enabled):
+    run_copy(str(ROOT), tmp_path, data={"preset": preset, "context_menus": enabled}, defaults=True, vcs_ref="HEAD")
+    contributes = json.loads((tmp_path / "package.json").read_text())["contributes"]
+    commands = {entry["command"] for entry in contributes["commands"]}
+    menus = contributes.get("menus", {})
+    submenus = {entry["id"] for entry in contributes.get("submenus", [])}
+    assert (tmp_path / "src" / "commands").is_dir() == enabled
+    assert ("example-extension.context.inspect" in commands) == enabled
+    assert ("explorer/context" in menus) == enabled
+    for name, entries in menus.items():
+        for entry in entries:
+            if "command" in entry:
+                assert entry["command"] in commands
+            if "alt" in entry:
+                assert entry["alt"] in commands
+            if "submenu" in entry:
+                assert entry["submenu"] in submenus
+    assert ("webview/context" in menus) == (enabled and preset in ("visual", "full"))
+    assert ("terminal/context" in menus) == (enabled and preset in ("developer", "full"))
+    assert ("view/item/context" in menus) == (enabled and preset != "minimal")
+    assert ("notebook/cell/title" in menus) == (enabled and preset == "full")
+    assert ("testing/item/context" in menus) == (enabled and preset in ("developer", "full"))
+    if not enabled:
+        assert not any(".context." in command for command in commands)
+        assert not submenus
