@@ -17,6 +17,6 @@ export function register(context:vscode.ExtensionContext):void {
   const operation=registerOperation(context);
   operation.setVisible(true);
   function refresh():void {renderWorkspace(left);renderEditor(right);left.show();if(vscode.window.activeTextEditor)right.show();else right.hide();}
-  context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
+  context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh),vscode.workspace.onDidChangeTextDocument(event=>{if(event.document===vscode.window.activeTextEditor?.document)refresh();}),vscode.workspace.onDidSaveTextDocument(document=>{if(document===vscode.window.activeTextEditor?.document)refresh();}),vscode.workspace.onDidChangeConfiguration(event=>{if(event.affectsConfiguration(id+".statusBar"))refresh();}),vscode.window.onDidChangeActiveColorTheme(refresh));
   refresh();
 }
