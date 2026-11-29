@@ -9,6 +9,7 @@ import { id, initialize } from "./core";
 {% if terminal %}import { register as terminal } from "./terminal";{% endif %}
 {% if task_provider %}import { register as tasks } from "./tasks";{% endif %}
 {% if notebook %}import { register as notebooks } from "./notebooks";{% endif %}
+{% if testing_provider %}import { register as testing } from "./testing";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -25,6 +26,7 @@ export function activate(context: vscode.ExtensionContext): void {
 {% if terminal %}  terminal(context);{% endif %}
 {% if task_provider %}  tasks(context);{% endif %}
 {% if notebook %}  notebooks(context);{% endif %}
+{% if testing_provider %}  testing(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }

@@ -1,0 +1,13 @@
+import * as vscode from "vscode";
+import { id } from "./core";
+type Case={name:string;actual:unknown;expected:unknown};
+export function register(context:vscode.ExtensionContext):void {
+ const controller=vscode.tests.createTestController(id+".tests","Example tests");
+ const cases=new Map<string,Case>();
+ async function discover(){const files=await vscode.workspace.findFiles("**/*.cases.json","**/node_modules/**");const items:vscode.TestItem[]=[];cases.clear();for(const uri of files){const data=JSON.parse(Buffer.from(await vscode.workspace.fs.readFile(uri)).toString()) as Case[];for(const [index,c] of data.entries()){const key=uri.toString()+"#"+index;cases.set(key,c);items.push(controller.createTestItem(key,c.name,uri));}}controller.items.replace(items);}
+ controller.refreshHandler=discover;
+ const profile=controller.createRunProfile("Run",vscode.TestRunProfileKind.Run,async(request,token)=>{const run=controller.createTestRun(request);try{for(const item of request.include??Array.from(cases.keys(),key=>controller.items.get(key)).filter((x):x is vscode.TestItem=>!!x)){if(token.isCancellationRequested||request.exclude?.includes(item))continue;const c=cases.get(item.id);if(!c)continue;run.started(item);if(JSON.stringify(c.actual)===JSON.stringify(c.expected))run.passed(item);else run.failed(item,vscode.TestMessage.diff("Values differ",JSON.stringify(c.expected),JSON.stringify(c.actual)));}}finally{run.end();}},true);
+ const watcher=vscode.workspace.createFileSystemWatcher("**/*.cases.json");
+ context.subscriptions.push(controller,profile,watcher,watcher.onDidCreate(()=>void discover()),watcher.onDidChange(()=>void discover()),watcher.onDidDelete(()=>void discover()));
+ void discover();
+}

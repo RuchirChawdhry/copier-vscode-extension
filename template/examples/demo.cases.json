@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Matching values",
+    "actual": 42,
+    "expected": 42
+  },
+  {
+    "name": "Matching text",
+    "actual": "hello",
+    "expected": "hello"
+  }
+]
