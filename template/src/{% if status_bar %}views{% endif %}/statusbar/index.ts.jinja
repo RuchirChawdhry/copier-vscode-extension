@@ -18,7 +18,15 @@ export function register(context:vscode.ExtensionContext):void {
   registerMessages(context);
   const operation=registerOperation(context);
   operation.setVisible(true);
-  function refresh():void {{% if terminal or task_provider %}refreshActivity();{% endif %} renderWorkspace(left);renderEditor(right);left.show();if(vscode.window.activeTextEditor)right.show();else right.hide();}
+  function refresh():void {
+    const settings=vscode.workspace.getConfiguration(id+".statusBar");
+    const enabled=settings.get("enabled",true),compact=settings.get("compact",false);
+    renderWorkspace(left,compact);renderEditor(right,compact);
+    if(enabled&&settings.get("showWorkspace",true))left.show();else left.hide();
+    if(enabled&&settings.get("showEditor",true)&&vscode.window.activeTextEditor)right.show();else right.hide();
+    operation.setVisible(enabled&&settings.get("showProgress",true));
+    {% if terminal or task_provider %}refreshActivity();{% endif %}
+  }
   context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh),vscode.workspace.onDidChangeTextDocument(event=>{if(event.document===vscode.window.activeTextEditor?.document)refresh();}),vscode.workspace.onDidSaveTextDocument(document=>{if(document===vscode.window.activeTextEditor?.document)refresh();}),vscode.workspace.onDidChangeConfiguration(event=>{if(event.affectsConfiguration(id+".statusBar"))refresh();}),vscode.window.onDidChangeActiveColorTheme(refresh),vscode.workspace.onDidGrantWorkspaceTrust(refresh));
   refresh();
 }
