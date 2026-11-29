@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   validate:
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
     with:
       render-template: true
       preset: full

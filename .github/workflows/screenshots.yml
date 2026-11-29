@@ -2,35 +2,33 @@ name: Workbench screenshots
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: workbench-screenshots-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   capture:
-    runs-on: windows-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
+    with:
+      runner: windows-latest
+      preset: full
+      render-template: true
+      screenshots: true
+  publish:
+    needs: capture
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: '22.16.0'
-      - run: |
-          python -m pip install -r tests/requirements.txt
-          copier copy --defaults --vcs-ref HEAD -d preset=full . generated
-          npm install -g pnpm@10.11.0
-          cd generated
-          pnpm install
-          SCREENSHOT_DIR="$(cygpath -w "$GITHUB_WORKSPACE/screenshots")" pnpm test:integration
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: workbench-screenshots
-          path: screenshots/*.png
-          if-no-files-found: error
+          path: screenshots
       - name: Commit screenshots
-        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -2,26 +2,59 @@ name: Template CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    paths:
+      - 'template/**'
+      - 'tests/**'
+      - 'copier.yml'
+      - '.github/workflows/ci.yml'
   pull_request:
+    paths:
+      - 'template/**'
+      - 'tests/**'
+      - 'copier.yml'
+      - '.github/workflows/ci.yml'
   workflow_dispatch:
+concurrency:
+  group: template-ci-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - run: python -m pip install --disable-pip-version-check -r tests/requirements.txt
+      - run: python -m pytest -q tests --junitxml=template-results.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: template-contract-results
+          path: template-results.xml
   validate:
+    needs: contracts
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest, windows-latest]
         preset: [minimal, native, visual, developer, full]
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
     with:
       runner: ${{ matrix.runner }}
       preset: ${{ matrix.preset }}
       render-template: true
   minimum-version:
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    needs: contracts
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
     with:
       preset: full
       render-template: true
-      vscode-version: '1.100.0'
+      vscode-version: '1.146.0'
