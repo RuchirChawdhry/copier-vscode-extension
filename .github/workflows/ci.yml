@@ -1,0 +1,27 @@
+name: Template CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest]
+        preset: [minimal, native, visual, developer, full]
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    with:
+      runner: ${{ matrix.runner }}
+      preset: ${{ matrix.preset }}
+      render-template: true
+  minimum-version:
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    with:
+      preset: full
+      render-template: true
+      vscode-version: '1.100.0'

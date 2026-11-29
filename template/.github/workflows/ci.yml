@@ -1,0 +1,17 @@
+name: Extension CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest]
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    with:
+      runner: ${{ matrix.runner }}
