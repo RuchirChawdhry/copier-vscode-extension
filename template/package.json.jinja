@@ -58,6 +58,7 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].revealTree","title":"[[ extension_id ]]: Reveal workspace tree"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].pickMultiple","title":"[[ extension_id ]]: Select multiple resources"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].wizard","title":"[[ extension_id ]]: Resource action wizard"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].searchFiles","title":"[[ extension_id ]]: Search workspace files"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}

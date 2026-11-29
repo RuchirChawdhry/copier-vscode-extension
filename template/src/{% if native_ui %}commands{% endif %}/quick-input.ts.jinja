@@ -43,6 +43,25 @@ export async function wizard():Promise<{resource:string;action:string}|undefined
   }
 }
 
+export function searchFiles():Promise<vscode.Uri|undefined>{
+  return new Promise(resolve=>{
+    const picker=vscode.window.createQuickPick<vscode.QuickPickItem & {uri:vscode.Uri}>();
+    picker.title="Find workspace file";picker.placeholder="Type part of a file name";
+    let generation=0;let closed=false;
+    async function update(value:string):Promise<void>{
+      const current=++generation;picker.busy=true;
+      const files=await vscode.workspace.findFiles("**/*","**/{node_modules,.git}/**",500);
+      if(closed||current!==generation)return;
+      picker.items=files.filter(uri=>uri.path.toLowerCase().includes(value.toLowerCase())).slice(0,80).map(uri=>({label:uri.path.split("/").at(-1)!,description:vscode.workspace.asRelativePath(uri),uri}));
+      picker.busy=false;
+    }
+    picker.onDidChangeValue(value=>void update(value));
+    picker.onDidAccept(()=>{resolve(picker.selectedItems[0]?.uri);picker.hide();});
+    picker.onDidHide(()=>{closed=true;resolve(undefined);picker.dispose();});
+    picker.show();void update("");
+  });
+}
+
 export function registerQuickInput(context:vscode.ExtensionContext):void{
-  context.subscriptions.push(vscode.commands.registerCommand(id+".pickMultiple",pickMultiple),vscode.commands.registerCommand(id+".wizard",wizard));
+  context.subscriptions.push(vscode.commands.registerCommand(id+".pickMultiple",pickMultiple),vscode.commands.registerCommand(id+".wizard",wizard),vscode.commands.registerCommand(id+".searchFiles",searchFiles));
 }
