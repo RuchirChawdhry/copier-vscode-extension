@@ -1,13 +1,19 @@
 import * as vscode from "vscode";
 import { id } from "./core";
+import { WorkspaceTree, type Node } from "./views/workspace";
 export function register(context:vscode.ExtensionContext):void {
-  const changes = new vscode.EventEmitter<void>();
-  const provider:vscode.TreeDataProvider<string> = {
-    onDidChangeTreeData:changes.event,
-    getChildren:()=>["Workspace","Commands","Diagnostics"],
-    getTreeItem:(label)=>{const item=new vscode.TreeItem(label);item.iconPath=new vscode.ThemeIcon("symbol-misc");item.contextValue="example";item.command={command:id+".select",title:"Select",arguments:[label]};return item;}
-  };
-  const status=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
-  status.text="$(check) "+id;status.command=id+".select";status.show();
-  context.subscriptions.push(changes,status,vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true}),vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true}),vscode.commands.registerCommand(id+".refresh",()=>changes.fire()),vscode.commands.registerCommand(id+".select",async(label?:string)=>{const picked=label??await vscode.window.showQuickPick(["Workspace","Commands","Diagnostics"]);if(picked) void vscode.window.showInformationMessage(picked);}));
+ const provider=new WorkspaceTree();
+ const tree=vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true,dragAndDropController:provider,showCollapseAll:true});
+ const info=vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true,dragAndDropController:provider});
+ const secondary=vscode.window.createTreeView(id+".secondary",{treeDataProvider:provider,canSelectMany:true,dragAndDropController:provider,showCollapseAll:true});
+ const log=vscode.window.createOutputChannel(id+" Views",{log:true});
+ const track=(view:vscode.TreeView<Node>)=>{
+   context.subscriptions.push(view.onDidChangeSelection(e=>log.info("Selection",e.selection.map(node=>node.label))),view.onDidChangeVisibility(e=>log.info("Visibility",e.visible)),view.onDidChangeCheckboxState(e=>{
+     for(const [node,state] of e.items){if(state===vscode.TreeItemCheckboxState.Checked)provider.checked.add(node);else provider.checked.delete(node);}
+   }));
+ };
+ track(tree);track(info);track(secondary);
+ tree.badge={value:provider.roots.length,tooltip:"Root groups"};
+ context.subscriptions.push(log,vscode.commands.registerCommand(id+".toggleEmpty",async()=>{provider.empty=!provider.empty;await vscode.commands.executeCommand("setContext",id+".emptyTree",provider.empty);provider.refresh();return provider.empty;}),vscode.commands.registerCommand(id+".revealTree",async(resource?:vscode.Uri)=>{const root=provider.roots[0]!;const folders=await provider.getChildren(root);if(resource){const folder=folders.find(node=>node.uri?.toString()===vscode.workspace.getWorkspaceFolder(resource)?.uri.toString());if(!folder)return;const file=(await provider.getChildren(folder)).find(node=>node.uri?.toString()===resource.toString());if(!file)return;await tree.reveal(file,{select:true,focus:true});await secondary.reveal(provider.roots[1]!,{expand:1,select:true,focus:false});return file.label;}const child=folders[0];await tree.reveal(child??root,{expand:2,select:true,focus:true});return child?.label??root.label;}));
+ context.subscriptions.push(provider,tree,info,secondary,vscode.commands.registerCommand(id+".filterTree",async()=>{const value=await vscode.window.showInputBox({title:"Filter resources",value:provider.filter});if(value!==undefined){provider.filter=value.toLowerCase();provider.refresh();}}),vscode.workspace.onDidChangeWorkspaceFolders(()=>provider.refresh()),vscode.commands.registerCommand(id+".refresh",(node?:Node)=>provider.refresh(node)),vscode.commands.registerCommand(id+".select",async(label?:string|Node)=>{const picked=typeof label==="object"?label.label:label??await vscode.window.showQuickPick(["Workspace","Commands","Diagnostics"]);if(picked)void vscode.window.showInformationMessage(picked);}));
 }

@@ -48,7 +48,7 @@ jobs:
           from pathlib import Path
           root = Path('screenshots')
           report = json.loads((root / 'capture-report.json').read_text())
-          assert len(report) == 28 and len({entry['name'] for entry in report}) == 28
+          assert len(report) == 44 and len({entry['name'] for entry in report}) == 44
           for entry in report:
               assert entry['ok'], entry
               assert (root / (entry['name'] + '.png')).read_bytes()[:8] == bytes.fromhex('89504e470d0a1a0a'), entry

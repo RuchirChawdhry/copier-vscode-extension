@@ -2,7 +2,7 @@
 
 CI checks out the public tickets-editor repository at commit 038503ad and adds the generated example fixtures to the disposable checkout. No changes are pushed to tickets-editor.
 
-The full preset captures the original 18 agreed workbench scenarios, followed by ten context menu scenarios. WinApp captures only the development host window. The workflow publishes images and a capture report only when all applicable scenarios pass. Failed runs retain their capture artifacts and report for diagnosis.
+The full preset captures the original 18 agreed workbench scenarios, followed by ten context menu scenarios and sixteen native interaction scenarios. WinApp captures only the development host window. The workflow publishes images and a capture report only when all applicable scenarios pass. Failed runs retain their capture artifacts and report for diagnosis.
 
 | File | Scenario |
 |---|---|
@@ -34,3 +34,20 @@ The full preset captures the original 18 agreed workbench scenarios, followed by
 | 26-context-testing.png | context testing |
 | 27-context-submenu.png | context submenu |
 | 28-context-multiselect.png | context multiselect |
+
+| 29-tree-hierarchy.png | tree hierarchy |
+| 30-tree-checkboxes.png | tree checkboxes |
+| 31-tree-drag-drop.png | tree drag drop |
+| 32-quick-pick-multiple.png | quick pick multiple |
+| 33-quick-pick-wizard.png | quick pick wizard |
+| 34-quick-pick-actions.png | quick pick actions |
+| 35-input-validation.png | input validation |
+| 36-secondary-sidebar.png | secondary sidebar |
+| 37-status-bar.png | status bar |
+| 38-notification-actions.png | notification actions |
+| 39-progress.png | progress |
+| 40-diff-editor.png | diff editor |
+| 41-file-decorations.png | file decorations |
+| 42-editor-decorations.png | editor decorations |
+| 43-welcome-view.png | welcome view |
+| 44-high-contrast.png | high contrast |

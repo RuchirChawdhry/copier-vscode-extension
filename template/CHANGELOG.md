@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Native UI and interaction examples.
+
 ## 0.2.0
 
 - Optional native context menu examples.

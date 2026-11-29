@@ -1,0 +1,94 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+const items:vscode.QuickPickItem[]=[
+  {label:"Resources",kind:vscode.QuickPickItemKind.Separator},
+  {label:"Workspace",description:"Current folders",detail:"Inspect workspace resources",iconPath:new vscode.ThemeIcon("folder"),buttons:[{iconPath:new vscode.ThemeIcon("info"),tooltip:"Inspect item"}]},
+  {label:"Commands",description:"Native commands",iconPath:new vscode.ThemeIcon("terminal")},
+  {label:"Diagnostics",description:"Editor diagnostics",iconPath:new vscode.ThemeIcon("warning")}
+];
+
+export function pickMultiple():Promise<readonly string[]|undefined>{
+  return new Promise(resolve=>{
+    const picker=vscode.window.createQuickPick();
+    picker.title="Select resources";picker.placeholder="Choose one or more resources";
+    picker.items=items;picker.canSelectMany=true;
+    picker.buttons=[{iconPath:new vscode.ThemeIcon("refresh"),tooltip:"Refresh items"}];
+    picker.onDidTriggerButton(()=>{picker.items=items;});
+    picker.onDidTriggerItemButton(e=>void vscode.window.showInformationMessage(e.item.label));
+    picker.onDidAccept(()=>{resolve(picker.selectedItems.map(item=>item.label));picker.hide();});
+    picker.onDidHide(()=>{resolve(undefined);picker.dispose();});
+    picker.show();
+  });
+}
+
+export async function wizard():Promise<{resource:string;action:string}|undefined>{
+  let resource:string|undefined;
+  let step=1;
+  while(true){
+    const selected=await new Promise<string|undefined>(resolve=>{
+      const picker=vscode.window.createQuickPick();
+      picker.title="Resource action";picker.step=step;picker.totalSteps=2;
+      picker.items=(step===1?["Workspace","Commands","Diagnostics"]:["Inspect","Copy"]).map(label=>({label}));
+      picker.buttons=step===2?[vscode.QuickInputButtons.Back]:[];
+      picker.onDidTriggerButton(()=>{resolve("back");picker.hide();});
+      picker.onDidAccept(()=>{resolve(picker.selectedItems[0]?.label);picker.hide();});
+      picker.onDidHide(()=>{resolve(undefined);picker.dispose();});
+      picker.show();
+    });
+    if(!selected)return;
+    if(selected==="back"){step=1;continue;}
+    if(step===1){resource=selected;step=2;continue;}
+    return {resource:resource!,action:selected};
+  }
+}
+
+export function searchFiles():Promise<vscode.Uri|undefined>{
+  return new Promise(resolve=>{
+    const picker=vscode.window.createQuickPick<vscode.QuickPickItem & {uri:vscode.Uri}>();
+    picker.title="Find workspace file";picker.placeholder="Type part of a file name";
+    let generation=0;let closed=false;
+    async function update(value:string):Promise<void>{
+      const current=++generation;picker.busy=true;
+      const files=await vscode.workspace.findFiles("**/*","**/{node_modules,.git}/**",500);
+      if(closed||current!==generation)return;
+      picker.items=files.filter(uri=>uri.path.toLowerCase().includes(value.toLowerCase())).slice(0,80).map(uri=>({label:uri.path.split("/").at(-1)!,description:vscode.workspace.asRelativePath(uri),uri}));
+      picker.busy=false;
+    }
+    picker.onDidChangeValue(value=>void update(value));
+    picker.onDidAccept(()=>{resolve(picker.selectedItems[0]?.uri);picker.hide();});
+    picker.onDidHide(()=>{closed=true;resolve(undefined);picker.dispose();});
+    picker.show();void update("");
+  });
+}
+
+export function validateLabel(value:string):string|undefined{
+  return value.trim().length<3?"Enter at least three characters":undefined;
+}
+
+export function inputExample():Promise<string|undefined>{
+  return new Promise(resolve=>{
+    const input=vscode.window.createInputBox();
+    input.title="Enter resource label";input.prompt="Use at least three characters";
+    input.buttons=[{iconPath:new vscode.ThemeIcon("clear-all"),tooltip:"Clear input"}];
+    let generation=0;let closed=false;
+    const validate=async(value:string)=>{
+      const current=++generation;
+      input.validationMessage=validateLabel(value);
+      if(input.validationMessage)return;
+      input.busy=true;
+      await new Promise(r=>setTimeout(r,150));
+      if(closed||current!==generation)return;
+      input.validationMessage=value.toLowerCase()==="reserved"?"This label is reserved":undefined;input.busy=false;
+    };
+    input.onDidChangeValue(value=>{input.busy=false;void validate(value);});
+    input.onDidTriggerButton(()=>{input.value="";});
+    input.onDidAccept(()=>{if(input.busy||validateLabel(input.value)||input.validationMessage)return;resolve(input.value);input.hide();});
+    input.onDidHide(()=>{closed=true;resolve(undefined);input.dispose();});
+    input.show();
+  });
+}
+
+export function registerQuickInput(context:vscode.ExtensionContext):void{
+  context.subscriptions.push(vscode.commands.registerCommand(id+".pickMultiple",pickMultiple),vscode.commands.registerCommand(id+".wizard",wizard),vscode.commands.registerCommand(id+".searchFiles",searchFiles),vscode.commands.registerCommand(id+".inputExample",inputExample),vscode.commands.registerCommand(id+".openFiles",()=>vscode.window.showOpenDialog({canSelectFiles:true,canSelectFolders:false,canSelectMany:true})),vscode.commands.registerCommand(id+".openFolder",()=>vscode.window.showOpenDialog({canSelectFiles:false,canSelectFolders:true})),vscode.commands.registerCommand(id+".saveDestination",()=>vscode.window.showSaveDialog({filters:{JSON:["json"],Text:["txt"]}})),vscode.commands.registerCommand(id+".secretInput",()=>vscode.window.showInputBox({title:"Masked input example",password:true,ignoreFocusOut:true}).then(value=>value===undefined?undefined:value.length)));
+}

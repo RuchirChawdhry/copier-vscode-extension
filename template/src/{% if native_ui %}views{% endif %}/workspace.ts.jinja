@@ -1,0 +1,66 @@
+import * as vscode from "vscode";
+
+export type Node = { label: string; parent?: Node; uri?: vscode.Uri; directory?: boolean };
+
+export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.TreeDragAndDropController<Node>, vscode.Disposable {
+  readonly dragMimeTypes = ["text/uri-list"];
+  readonly dropMimeTypes = ["text/uri-list"];
+  readonly dropped: Node[] = [];
+  private readonly changes = new vscode.EventEmitter<Node | undefined>();
+  readonly onDidChangeTreeData = this.changes.event;
+  filter = "";
+  empty = false;
+  readonly roots: Node[] = [{label:"Workspace",directory:true},{label:"Commands",directory:true},{label:"Diagnostics",directory:true}];
+  readonly checked = new Set<Node>();
+  private readonly children = new Map<Node,Node[]>();
+
+  refresh(node?: Node): void {
+    if (node) this.children.delete(node); else this.children.clear();
+    if(!node) this.checked.clear();
+    this.changes.fire(node);
+  }
+  handleDrag(source: readonly Node[], transfer: vscode.DataTransfer): void {
+    transfer.set("text/uri-list",new vscode.DataTransferItem(source.flatMap(node=>node.uri?[node.uri.toString()]:[]).join("\r\n")));
+  }
+  async handleDrop(target: Node | undefined, transfer: vscode.DataTransfer, token: vscode.CancellationToken): Promise<void> {
+    const item=transfer.get("text/uri-list");
+    if(!item||token.isCancellationRequested)return;
+    for(const value of (await item.asString()).split(/\r?\n/).filter(line=>line&&!line.startsWith("#"))){
+      const uri=vscode.Uri.parse(value);
+      this.dropped.push({label:uri.path.split("/").at(-1)??uri.path,uri,parent:this.roots[1]});
+    }
+    this.refresh(this.roots[1]);
+    void target;
+  }
+  getParent(node: Node): Node | undefined { return node.parent; }
+  async getChildren(node?: Node): Promise<Node[]> {
+    if (!node) return this.empty?[]:this.roots;
+    const cached = this.children.get(node);
+    if (cached) return cached.filter(child=>child.directory||child.label.toLowerCase().includes(this.filter));
+    let result: Node[] = [];
+    if (node.uri && node.directory) {
+      const entries = await vscode.workspace.fs.readDirectory(node.uri);
+      result = entries.filter(([name])=>![".git","node_modules"].includes(name)).sort(([a],[b])=>a.localeCompare(b)).map(([label,type])=>({label,parent:node,uri:vscode.Uri.joinPath(node.uri!,label),directory:!!(type & vscode.FileType.Directory)}));
+    } else if (node === this.roots[0]) {
+      result = (vscode.workspace.workspaceFolders??[]).map(folder=>({label:folder.name,parent:node,uri:folder.uri,directory:true}));
+    } else if (node === this.roots[1]) {
+      result = [{label:"Select item",parent:node},...this.dropped];
+    } else if (node === this.roots[2]) {
+      result = [{label:"Ready",parent:node}];
+    }
+    this.children.set(node,result);
+    return result.filter(child=>child.directory||child.label.toLowerCase().includes(this.filter));
+  }
+  getTreeItem(node: Node): vscode.TreeItem {
+    const item = new vscode.TreeItem(node.label,node.directory?vscode.TreeItemCollapsibleState.Collapsed:vscode.TreeItemCollapsibleState.None);
+    item.contextValue="example";
+    if(node.uri&&!node.directory) item.checkboxState=this.checked.has(node)?vscode.TreeItemCheckboxState.Checked:vscode.TreeItemCheckboxState.Unchecked;
+    item.resourceUri=node.uri;
+    item.description=node.uri?node.directory?"Folder":"File":undefined;
+    item.iconPath=node.uri?undefined:new vscode.ThemeIcon(node.directory?"symbol-folder":"symbol-misc");
+    const tooltip=new vscode.MarkdownString();tooltip.appendText(node.uri?.toString()??node.label);item.tooltip=tooltip;
+    if(node.uri&&!node.directory) item.command={command:"vscode.open",title:"Open resource",arguments:[node.uri]};
+    return item;
+  }
+  dispose(): void { this.changes.dispose(); }
+}

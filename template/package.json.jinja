@@ -2,7 +2,7 @@
   "name": "[[ extension_id ]]",
   "displayName": [[ project_name | tojson ]],
   "publisher": "[[ publisher ]]",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "engines": {"vscode": "^1.148.0"},
   "categories": ["Other"],
   "main": "./dist/extension.js",
@@ -34,8 +34,8 @@
 {# dependencies #}
   },
   "contributes": {
-    "commands": [{"command":"[[ extension_id ]].hello","title":"[[ extension_id ]]: Hello"}{% if native_ui %}, {"command":"[[ extension_id ]].refresh","title":"[[ extension_id ]]: Refresh"},{"command":"[[ extension_id ]].select","title":"[[ extension_id ]]: Select item"}{% endif %}
-{% if native_ui %}, {"command":"[[ extension_id ]].prompt","title":"[[ extension_id ]]: Enter value"}{% endif %}
+    "commands": [{"command":"[[ extension_id ]].hello","title":"[[ extension_id ]]: Hello"}{% if native_ui %}, {"command":"[[ extension_id ]].refresh","title":"Refresh","category":[[ project_name | tojson ]],"icon":"$(refresh)"},{"command":"[[ extension_id ]].select","title":"[[ extension_id ]]: Select item"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].prompt","title":"Enter value","category":[[ project_name | tojson ]],"icon":"$(edit)"}{% endif %}
 {% if webview %}, {"command":"[[ extension_id ]].dashboard","title":"[[ extension_id ]]: Open dashboard"}{% endif %}
 {% if file_watcher %}, {"command":"[[ extension_id ]].index","title":"[[ extension_id ]]: Show file index"}{% endif %}
 {% if terminal %}, {"command":"[[ extension_id ]].capture","title":"[[ extension_id ]]: Copy last shell execution"},{"command":"[[ extension_id ]].demoTerminal","title":"[[ extension_id ]]: Open demo terminal"}{% endif %}
@@ -55,13 +55,45 @@
 , {"command":"[[ extension_id ]].context.workspace","title":"Inspect Workspace","category":[[ project_name | tojson ]],"enablement":"isWorkspaceTrusted && workbenchState != empty"}
 , {"command":"[[ extension_id ]].context.toggle","title":"Toggle Context Menu Examples","category":[[ project_name | tojson ]]}
 {% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].revealTree","title":"[[ extension_id ]]: Reveal workspace tree"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].pickMultiple","title":"[[ extension_id ]]: Select multiple resources"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].wizard","title":"[[ extension_id ]]: Resource action wizard"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].searchFiles","title":"[[ extension_id ]]: Search workspace files"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].inputExample","title":"[[ extension_id ]]: Enter validated label"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].secretInput","title":"[[ extension_id ]]: Masked input example"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].openFiles","title":"[[ extension_id ]]: Choose files"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].openFolder","title":"[[ extension_id ]]: Choose folder"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].saveDestination","title":"[[ extension_id ]]: Choose save destination"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].filterTree","title":"[[ extension_id ]]: Filter tree","icon":"$(filter)"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].notify","title":"[[ extension_id ]]: Show notification"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].warn","title":"[[ extension_id ]]: Show warning"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].error","title":"[[ extension_id ]]: Show error"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].confirm","title":"[[ extension_id ]]: Confirm operation"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].progress","title":"[[ extension_id ]]: Show cancellable progress"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].windowProgress","title":"[[ extension_id ]]: Show window progress"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].viewProgress","title":"[[ extension_id ]]: Show tree progress"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].navigate","title":"[[ extension_id ]]: Navigate to resource"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].tabs","title":"[[ extension_id ]]: Inspect open tabs"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].revealResource","title":"[[ extension_id ]]: Reveal active resource"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].copyResource","title":"[[ extension_id ]]: Copy active resource URI"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].openExternal","title":"[[ extension_id ]]: Open VS Code API reference"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].beside","title":"[[ extension_id ]]: Open editor beside"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].diff","title":"[[ extension_id ]]: Compare two files"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].editSelection","title":"[[ extension_id ]]: Replace selected text"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].snippet","title":"[[ extension_id ]]: Insert example snippet"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].workspaceEdit","title":"[[ extension_id ]]: Append to selected files"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].markResource","title":"[[ extension_id ]]: Toggle file decoration","icon":"$(tag)"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].decorateEditor","title":"[[ extension_id ]]: Mark active line"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].clearDecorations","title":"[[ extension_id ]]: Clear editor marks"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].theme","title":"[[ extension_id ]]: Inspect active theme"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].toggleEmpty","title":"[[ extension_id ]]: Toggle welcome view"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
-{% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
-{% if native_ui %}, "views": {"[[ extension_id ]]-activity":[{"id":"[[ extension_id ]].tree","name":"Project"}],"[[ extension_id ]]-panel":[{"id":"[[ extension_id ]].info","name":"Project information"}]}{% endif %}
+{% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
+{% if native_ui %}, "views": {"[[ extension_id ]]-activity":[{"id":"[[ extension_id ]].tree","name":"Project"}],"[[ extension_id ]]-panel":[{"id":"[[ extension_id ]].info","name":"Project information"}],"[[ extension_id ]]-secondary":[{"id":"[[ extension_id ]].secondary","name":"Resources"}]}{% endif %}
 {% if native_ui or context_menus %}, "menus": {
-{% if native_ui %}"editor/title":[{"command":"[[ extension_id ]].prompt","group":"navigation"}],
-"view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree","group":"navigation"}]{% if context_menus %},{% endif %}{% endif %}
+{% if native_ui %}"editor/title":[{"command":"[[ extension_id ]].prompt","group":"navigation","when":"editorTextFocus || resourceScheme == file"}],
+"view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree || view == [[ extension_id ]].secondary","group":"navigation@1"},{"command":"[[ extension_id ]].filterTree","when":"view == [[ extension_id ]].tree","group":"navigation@2"}]{% if context_menus %},{% endif %}{% endif %}
 {% if context_menus %}"commandPalette":[{"command":"[[ extension_id ]].context.inspect","when":"false"},{"command":"[[ extension_id ]].context.resource","when":"false"},{"command":"[[ extension_id ]].context.copyUri","when":"false"},{"command":"[[ extension_id ]].context.selection","when":"false"},{"command":"[[ extension_id ]].context.folder","when":"false"},{"command":"[[ extension_id ]].context.json","when":"false"},{"command":"[[ extension_id ]].context.editor","when":"false"},{"command":"[[ extension_id ]].context.text","when":"false"},{"command":"[[ extension_id ]].context.line","when":"false"},{"command":"[[ extension_id ]].context.tab","when":"false"},{"command":"[[ extension_id ]].context.workspace","when":"false"}{% if webview %},{"command":"[[ extension_id ]].context.webview","when":"false"}{% endif %}]{% endif %}
 {% if context_menus %}, "explorer/context":[{"submenu":"[[ extension_id ]].context.resources","group":"9_context@1","when":"[[ extension_id ]].contextActions"}],
 "[[ extension_id ]].context.resources":[{"command":"[[ extension_id ]].context.resource","alt":"[[ extension_id ]].context.copyUri","group":"1_inspect@1"},{"command":"[[ extension_id ]].context.selection","when":"listMultiSelection","group":"1_inspect@2"},{"command":"[[ extension_id ]].context.folder","when":"explorerResourceIsFolder","group":"1_inspect@3"},{"command":"[[ extension_id ]].context.json","when":"resourceExtname == .json","group":"1_inspect@4"},{"command":"[[ extension_id ]].context.copyUri","group":"2_copy@1"},{"submenu":"[[ extension_id ]].context.workspace","group":"3_workspace@1"}],
@@ -70,7 +102,7 @@
 {% if context_menus %}, "editor/title/context":[{"command":"[[ extension_id ]].context.tab","group":"9_context@1"}]{% endif %}
 {% if context_menus %}, "editor/lineNumber/context":[{"command":"[[ extension_id ]].context.line","group":"9_context@1"}]{% endif %}
 {% if context_menus and terminal %}, "terminal/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}], "terminal/title/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
-{% if context_menus and native_ui %}, "view/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"view == [[ extension_id ]].tree || view == [[ extension_id ]].info"},{"command":"[[ extension_id ]].context.inspect","group":"inline@1","when":"view == [[ extension_id ]].tree && viewItem == example"}]{% endif %}
+{% if context_menus and native_ui %}, "view/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"view == [[ extension_id ]].tree || view == [[ extension_id ]].info || view == [[ extension_id ]].secondary"},{"command":"[[ extension_id ]].context.inspect","group":"inline@1","when":"view == [[ extension_id ]].tree && viewItem == example"}]{% endif %}
 {% if context_menus and webview %}, "webview/context":[{"command":"[[ extension_id ]].context.webview","group":"9_context@1","when":"webviewId == [[ extension_id ]].dashboard && webviewSection != requests"},{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"webviewId == [[ extension_id ]].dashboard && webviewSection == requests"}]{% endif %}
 {% if context_menus and notebook %}, "notebook/cell/title":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"notebookType == [[ extension_id ]].notebook"}]{% endif %}
 {% if context_menus and testing_provider %}, "testing/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
@@ -85,13 +117,15 @@
 {% if context_menus %}, "debug/callstack/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
 {# context menus #}
 }{% endif %}
-{% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
-{% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]}]}]{% endif %}
+{% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p","when":"editorTextFocus"},{"command":"[[ extension_id ]].pickMultiple","key":"ctrl+alt+shift+m","mac":"cmd+alt+shift+m","when":"view == [[ extension_id ]].tree && listFocus"}]{% endif %}
+{% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]},{"id":"tree","title":"Explore resources","description":"[Reveal workspace tree](command:[[ extension_id ]].revealTree)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].revealTree"]},{"id":"pick","title":"Select resources","description":"[Select multiple](command:[[ extension_id ]].pickMultiple)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].pickMultiple"]}]}]{% endif %}
 {% if custom_editor %}, "customEditors": [{"viewType":"[[ extension_id ]].json","displayName":"Visual JSON","selector":[{"filenamePattern":"*.example.json"}],"priority":"option"},{"viewType":"[[ extension_id ]].binary","displayName":"Hex Viewer","selector":[{"filenamePattern":"*.bin"}],"priority":"option"}]{% endif %}
 {% if task_provider %}, "taskDefinitions": [{"type":"go-task","required":["task"],"properties":{"task":{"type":"string","description":"Taskfile task name"}}}]{% endif %}
 {% if notebook %}, "notebooks": [{"type":"[[ extension_id ]].notebook","displayName":"Shell notebook","selector":[{"filenamePattern":"*.shellnb"}]}]{% endif %}
 {% if notebook %}, "notebookRenderer": [{"id":"[[ extension_id ]].renderer","displayName":"JSON renderer","mimeTypes":["application/vnd.example.result+json"],"entrypoint":"resources/renderer.js"}]{% endif %}
 {% if context_menus %}, "submenus":[{"id":"[[ extension_id ]].context.resources","label":[[ project_name | tojson ]]},{"id":"[[ extension_id ]].context.workspace","label":"Workspace"}]{% endif %}
+{% if native_ui %}, "colors":[{"id":"[[ extension_id ]].markedLine","description":"Example marked line foreground","defaults":{"dark":"#75BEFF","light":"#005A9E","highContrast":"#FFFFFF","highContrastLight":"#000000"}}]{% endif %}
+{% if native_ui %}, "viewsWelcome":[{"view":"[[ extension_id ]].tree","contents":"No resources to display.\n[Restore workspace tree](command:[[ extension_id ]].toggleEmpty)","when":"[[ extension_id ]].emptyTree"}]{% endif %}
 {# contributions #}
   }
 }

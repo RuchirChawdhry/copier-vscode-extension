@@ -1,0 +1,46 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export function registerFeedback(context:vscode.ExtensionContext):void{
+  const left=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,50);
+  const right=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right,50);
+  left.command=id+".select";right.command=id+".prompt";
+  function refresh():void{
+    const folders=vscode.workspace.workspaceFolders?.length??0;
+    left.text="$(folder) "+folders+" workspace folders";
+    left.tooltip=new vscode.MarkdownString("**Workspace** — "+folders+" folders");
+    const editor=vscode.window.activeTextEditor;
+    const errors=editor?vscode.languages.getDiagnostics(editor.document.uri).filter(d=>d.severity===vscode.DiagnosticSeverity.Error).length:0;
+    right.text=editor?"$(symbol-text) "+editor.document.languageId+" · "+(editor.selection.active.line+1):"$(info) No active editor";
+    right.tooltip=errors+" editor errors";
+    right.backgroundColor=errors?new vscode.ThemeColor("statusBarItem.errorBackground"):undefined;
+    left.backgroundColor=folders?undefined:new vscode.ThemeColor("statusBarItem.warningBackground");
+    left.show();right.show();
+  }
+  context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
+  refresh();
+  const progressExample=(location:vscode.ProgressLocation|{viewId:string})=>vscode.window.withProgress({location,title:"Inspecting resources",cancellable:true},async(progress,token)=>{
+    for(let step=0;step<12;step++){
+      if(token.isCancellationRequested)return false;
+      progress.report({increment:100/12,message:"Step "+(step+1)+" of 12"});
+      await new Promise(resolve=>setTimeout(resolve,350));
+    }
+    return true;
+  });
+  context.subscriptions.push(
+    vscode.commands.registerCommand(id+".progress",()=>progressExample(vscode.ProgressLocation.Notification)),
+    vscode.commands.registerCommand(id+".windowProgress",()=>progressExample(vscode.ProgressLocation.Window)),
+    vscode.commands.registerCommand(id+".viewProgress",()=>progressExample({viewId:id+".tree"}))
+  );
+  const output=vscode.window.createOutputChannel(id+" Messages");
+  context.subscriptions.push(output,
+    vscode.commands.registerCommand(id+".notify",async()=>{
+      const result=await vscode.window.showInformationMessage("Resource inspection complete","Open output","Dismiss");
+      if(result==="Open output")output.show();
+      return result;
+    }),
+    vscode.commands.registerCommand(id+".warn",()=>vscode.window.showWarningMessage("Example warning","Review","Dismiss")),
+    vscode.commands.registerCommand(id+".error",async()=>{output.appendLine("Example error");if(await vscode.window.showErrorMessage("Example error","Open output")==="Open output")output.show();}),
+    vscode.commands.registerCommand(id+".confirm",async()=>await vscode.window.showWarningMessage("Confirm the example operation?",{modal:true},"Continue")==="Continue")
+  );
+}

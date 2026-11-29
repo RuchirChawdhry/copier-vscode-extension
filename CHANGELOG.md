@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Native hierarchical tree views, checkboxes, drag-and-drop and secondary sidebar.
+- Advanced Quick Pick, Input Box, dialogs, notifications and progress.
+- Editor navigation, diff, edits, decorations and theme-aware UI.
+- Native UI tests, 44 screenshot scenarios and recipes.
+
 ## 0.2.0
 
 - Optional native context menu examples, including Explorer, editor, terminal, tree, webview, testing, SCM, Timeline, Extensions and debugger surfaces.

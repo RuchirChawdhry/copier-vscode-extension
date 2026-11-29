@@ -1,0 +1,67 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export async function navigate(uri:vscode.Uri,line=0,column=0):Promise<vscode.TextEditor>{
+  const document=await vscode.workspace.openTextDocument(uri);
+  const editor=await vscode.window.showTextDocument(document);
+  const position=document.validatePosition(new vscode.Position(Math.max(0,line),Math.max(0,column)));
+  editor.selection=new vscode.Selection(position,position);
+  editor.revealRange(new vscode.Range(position,position),vscode.TextEditorRevealType.InCenter);
+  return editor;
+}
+
+export function registerEditor(context:vscode.ExtensionContext):void{
+  const log=vscode.window.createOutputChannel(id+" Editor",{log:true});
+  context.subscriptions.push(log,
+    vscode.window.onDidChangeActiveTextEditor(editor=>log.info("Active editor",editor?.document.uri.toString())),
+    vscode.window.onDidChangeTextEditorSelection(event=>log.info("Selections",event.selections.length)),
+    vscode.commands.registerCommand(id+".navigate",async(uri?:vscode.Uri,line?:number,column?:number)=>{
+      const target=uri??vscode.window.activeTextEditor?.document.uri;
+      if(!target)return;
+      const editor=await navigate(target,line??0,column??0);
+      return {uri:target.toString(),line:editor.selection.active.line,column:editor.selection.active.character};
+    }),
+    vscode.commands.registerCommand(id+".beside",async()=>{
+      const document=vscode.window.activeTextEditor?.document;
+      if(document)await vscode.window.showTextDocument(document,{viewColumn:vscode.ViewColumn.Beside});
+    }),
+    vscode.commands.registerCommand(id+".diff",async(left?:vscode.Uri,right?:vscode.Uri)=>{
+      if(!left||!right){
+        const selected=await vscode.window.showOpenDialog({canSelectMany:true,canSelectFiles:true,openLabel:"Select two files"});
+        if(selected?.length!==2)return;
+        [left,right]=selected;
+      }
+      await vscode.commands.executeCommand("vscode.diff",left,right,"Resource comparison");
+    }),
+    vscode.commands.registerCommand(id+".editSelection",async()=>{
+      const editor=vscode.window.activeTextEditor;
+      if(!editor||!vscode.workspace.isTrusted)return false;
+      const selection=editor.selection;
+      const value=await vscode.window.showInputBox({title:"Replace selected text",value:editor.document.getText(selection)});
+      if(value===undefined)return false;
+      return editor.edit(edit=>edit.replace(selection,value));
+    }),
+    vscode.commands.registerCommand(id+".snippet",async()=>{
+      const editor=vscode.window.activeTextEditor;
+      if(!editor||!vscode.workspace.isTrusted)return false;
+      return editor.insertSnippet(new vscode.SnippetString("TODO: ${1:description}"));
+    }),
+    vscode.commands.registerCommand(id+".workspaceEdit",async()=>{
+      if(!vscode.workspace.isTrusted)return false;
+      const files=await vscode.window.showOpenDialog({canSelectMany:true,canSelectFiles:true});
+      if(!files?.length)return false;
+      const value=await vscode.window.showInputBox({title:"Text to append to selected files"});
+      if(value===undefined)return false;
+      const edit=new vscode.WorkspaceEdit();
+      for(const uri of files){const doc=await vscode.workspace.openTextDocument(uri);edit.insert(uri,doc.positionAt(doc.getText().length),"\n"+value);}
+      return vscode.workspace.applyEdit(edit);
+    }),
+    vscode.commands.registerCommand(id+".tabs",()=>{
+      const tabs=vscode.window.tabGroups.all.flatMap(group=>group.tabs.map(tab=>({label:tab.label,active:tab.isActive,dirty:tab.isDirty,pinned:tab.isPinned})));
+      log.info("Open tabs",tabs);log.show(true);return tabs;
+    }),
+    vscode.commands.registerCommand(id+".revealResource",async()=>{const uri=vscode.window.activeTextEditor?.document.uri;if(uri)await vscode.commands.executeCommand("revealInExplorer",uri);}),
+    vscode.commands.registerCommand(id+".copyResource",async()=>{const uri=vscode.window.activeTextEditor?.document.uri;if(uri)await vscode.env.clipboard.writeText(uri.toString());}),
+    vscode.commands.registerCommand(id+".openExternal",()=>vscode.env.openExternal(vscode.Uri.parse("https://code.visualstudio.com/api")))
+  );
+}

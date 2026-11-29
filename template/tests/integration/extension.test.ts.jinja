@@ -1,5 +1,8 @@
 import * as vscode from "vscode";
 import assert from "node:assert/strict";
+{% if native_ui %}import { WorkspaceTree } from "../../src/views/workspace";
+import { ResourceDecorations } from "../../src/views/decorations";
+import { validateLabel } from "../../src/commands/quick-input";{% endif %}
 import { screenshots } from "./screenshots";
 {% if context_menus %}import { resolve } from "node:path";{% endif %}
 export async function run():Promise<void>{
@@ -17,6 +20,37 @@ export async function run():Promise<void>{
  assert.ok(allCommands.includes("workbench.view.extension.[[ extension_id ]]-panel"),"Panel container registered");
  {% endif %}
  for(const command of extension.packageJSON.contributes.commands as {command:string}[])assert.ok(commands.includes(command.command),command.command);
+ {% if native_ui %}
+ const provider=new WorkspaceTree();
+ const nodes=await provider.getChildren();
+ assert.deepEqual(nodes.map(node=>node.label),["Workspace","Commands","Diagnostics"]);
+ const children=await provider.getChildren(nodes[0]);
+ assert.ok(children.length>0);
+ assert.equal(provider.getParent(children[0]!),nodes[0]);
+ assert.equal((await provider.getChildren(nodes[0]))[0],children[0]);
+ const transfer=new vscode.DataTransfer();
+ const child=children[0]!;
+ provider.handleDrag([child],transfer);
+ await provider.handleDrop(undefined,transfer,new vscode.CancellationTokenSource().token);
+ assert.equal(provider.dropped[0]?.uri?.toString(),child.uri?.toString());
+ provider.dispose();
+ const decorations=new ResourceDecorations();
+ const resource=vscode.Uri.file(extension.extensionPath);
+ assert.equal(decorations.toggle(resource),true);
+ assert.equal(decorations.provideFileDecoration(resource)?.badge,"M");
+ assert.equal(decorations.toggle(resource),false);
+ assert.equal(decorations.provideFileDecoration(resource),undefined);
+ decorations.dispose();
+ assert.ok(validateLabel("a"));assert.equal(validateLabel("valid"),undefined);
+ assert.equal(typeof await vscode.commands.executeCommand("[[ extension_id ]].theme"),"string");
+ assert.equal(await vscode.commands.executeCommand("[[ extension_id ]].toggleEmpty"),true);
+ assert.equal(await vscode.commands.executeCommand("[[ extension_id ]].toggleEmpty"),false);
+ const fixture=vscode.Uri.joinPath(extension.extensionUri,"examples","demo.recipe.md");
+ const nav=await vscode.commands.executeCommand<{line:number}>("[[ extension_id ]].navigate",fixture,1,0);
+ assert.equal(nav?.line,1);
+ assert.equal(await vscode.commands.executeCommand("[[ extension_id ]].decorateEditor"),true);
+ await vscode.commands.executeCommand("[[ extension_id ]].clearDecorations");
+ {% endif %}
  {% if context_menus %}
  const prefix = "[[ extension_id ]].context.";
  const uri = vscode.Uri.file(resolve(extension.extensionPath, "examples", "example.example.json"));

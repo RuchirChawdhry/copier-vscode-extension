@@ -1,4 +1,4 @@
-param([string]$Path, [string]$RightClickClient)
+param([string]$Path, [string]$RightClickClient, [string]$DragFromClient, [string]$DragToClient)
 
 $window = Get-Process -Name Code |
     Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Extension Development Host*' } |
@@ -6,7 +6,7 @@ $window = Get-Process -Name Code |
 
 if (-not $window) { throw 'VS Code Extension Development Host window not found.' }
 
-if ($RightClickClient) {
+if ($RightClickClient -or $DragFromClient) {
     Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -18,13 +18,24 @@ public static class WorkbenchCoordinates {
 }
 '@
     $previous = [WorkbenchCoordinates]::SetThreadDpiAwarenessContext([IntPtr](-4))
-    $xy = $RightClickClient.Split(',')
-    $point = [WorkbenchCoordinates+Point]::new()
-    $point.X = [int]$xy[0]
-    $point.Y = [int]$xy[1]
-    [void][WorkbenchCoordinates]::ClientToScreen($window.MainWindowHandle, [ref]$point)
-    [void][WorkbenchCoordinates]::SetThreadDpiAwarenessContext($previous)
-    winapp ui click --at "$($point.X),$($point.Y)" -w $window.MainWindowHandle --right --json
+    function Convert-ClientPoint([string]$Coordinates) {
+        $xy = $Coordinates.Split(',')
+        $point = [WorkbenchCoordinates+Point]::new()
+        $point.X = [int]$xy[0]
+        $point.Y = [int]$xy[1]
+        [void][WorkbenchCoordinates]::ClientToScreen($window.MainWindowHandle, [ref]$point)
+        "$($point.X),$($point.Y)"
+    }
+    if ($RightClickClient) {
+        $point = Convert-ClientPoint $RightClickClient
+        [void][WorkbenchCoordinates]::SetThreadDpiAwarenessContext($previous)
+        winapp ui click --at $point -w $window.MainWindowHandle --right --json
+    } else {
+        $from = Convert-ClientPoint $DragFromClient
+        $to = Convert-ClientPoint $DragToClient
+        [void][WorkbenchCoordinates]::SetThreadDpiAwarenessContext($previous)
+        winapp ui drag $from $to -w $window.MainWindowHandle --dwell-ms 500 --json
+    }
 } else {
     winapp ui screenshot -w $window.MainWindowHandle --capture-screen --output $Path --json
 }

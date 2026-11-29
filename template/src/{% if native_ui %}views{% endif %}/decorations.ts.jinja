@@ -1,0 +1,38 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export class ResourceDecorations implements vscode.FileDecorationProvider,vscode.Disposable{
+  private readonly changes=new vscode.EventEmitter<vscode.Uri>();
+  readonly onDidChangeFileDecorations=this.changes.event;
+  private readonly marked=new Set<string>();
+  toggle(uri:vscode.Uri):boolean{
+    const key=uri.toString();const next=!this.marked.has(key);
+    if(next)this.marked.add(key);else this.marked.delete(key);
+    this.changes.fire(uri);return next;
+  }
+  provideFileDecoration(uri:vscode.Uri):vscode.FileDecoration|undefined{
+    if(this.marked.has(uri.toString()))return new vscode.FileDecoration("M","Marked resource",new vscode.ThemeColor("gitDecoration.modifiedResourceForeground"));
+  }
+  dispose():void{this.changes.dispose();}
+}
+export function registerDecorations(context:vscode.ExtensionContext):void{
+  const provider=new ResourceDecorations();
+  const type=vscode.window.createTextEditorDecorationType({
+    isWholeLine:true,backgroundColor:new vscode.ThemeColor("editor.selectionHighlightBackground"),
+    overviewRulerColor:new vscode.ThemeColor("editorOverviewRuler.infoForeground"),overviewRulerLane:vscode.OverviewRulerLane.Right,
+    dark:{gutterIconPath:vscode.Uri.joinPath(context.extensionUri,"resources","marker.svg")},light:{gutterIconPath:vscode.Uri.joinPath(context.extensionUri,"resources","marker-light.svg")},gutterIconSize:"contain",
+    after:{contentText:"  • marked",color:new vscode.ThemeColor(id+".markedLine")}
+  });
+  context.subscriptions.push(type,vscode.commands.registerCommand(id+".decorateEditor",()=>{
+    const editor=vscode.window.activeTextEditor;
+    if(!editor)return false;
+    const line=editor.document.lineAt(editor.selection.active.line);
+    editor.setDecorations(type,[line.range]);return true;
+  }),vscode.commands.registerCommand(id+".clearDecorations",()=>vscode.window.activeTextEditor?.setDecorations(type,[])));
+  context.subscriptions.push(provider,vscode.window.registerFileDecorationProvider(provider),
+    vscode.commands.registerCommand(id+".markResource",(uri?:vscode.Uri)=>{
+      const target=uri??vscode.window.activeTextEditor?.document.uri;
+      return target?provider.toggle(target):false;
+    })
+  );
+}

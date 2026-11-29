@@ -112,6 +112,26 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("27-context-submenu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row",resource,"right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource");await ui.hover(".monaco-menu .action-item","Workspace",true);await ui.bounds(".monaco-menu","Inspect Workspace");});
    await scene("28-context-multiselect",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row",resource);await ui.click(".monaco-list-row",jsonResource,"left",2);await ui.click(".monaco-list-row",jsonResource,"right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource Selection");});
    {% endif %}
+   {% if native_ui %}
+   await scene("29-tree-hierarchy",async()=>{await command("workbench.view.extension."+id+"-activity");await command(id+".revealTree");await ui.bounds(".monaco-list-row",process.env.SHOWCASE_WORKSPACE?"src":"demo.recipe.md");});
+   await scene("30-tree-checkboxes",async()=>{await ui.bounds(".monaco-list-row .monaco-checkbox");await ui.click(".part.sidebar .monaco-list-row .monaco-checkbox");});
+   await scene("31-tree-drag-drop",async()=>{const row=process.env.SHOWCASE_WORKSPACE?"README.md":"demo.recipe.md";await command("workbench.view.extension."+id+"-activity");await command("workbench.view.extension."+id+"-secondary");assert.equal(await command(id+".revealTree",uri(row)),row);const from=await ui.clientCenter(".part.sidebar .monaco-list-row",row);const to=await ui.clientCenter(".part.auxiliarybar .monaco-list-row","Commands");await exec("powershell.exe",["-NoProfile","-File",resolve(root,"scripts/capture.ps1"),"-DragFromClient",from,"-DragToClient",to],{timeout:30000});await ui.bounds(".part.auxiliarybar .monaco-list-row",row);});
+   await scene("32-quick-pick-multiple",async()=>{void command(id+".pickMultiple");await ui.bounds(".quick-input-widget","Select resources");await ui.click(".quick-input-widget .monaco-list-row","Workspace");await ui.click(".quick-input-widget .monaco-list-row","Commands");});
+   await scene("33-quick-pick-wizard",async()=>{void command(id+".wizard");await ui.bounds(".quick-input-widget","Workspace");await ui.keys("Enter");await ui.bounds(".quick-input-widget","Inspect");});
+   await scene("34-quick-pick-actions",async()=>{void command(id+".pickMultiple");await ui.bounds(".quick-input-widget","Workspace");await ui.hover(".quick-input-widget .monaco-list-row","Workspace");await ui.bounds(".quick-input-widget .quick-input-action");});
+   await scene("35-input-validation",async()=>{void command(id+".inputExample");await ui.bounds(".quick-input-widget");await ui.type("a");await ui.bounds(".quick-input-widget","Enter at least three characters");});
+   await scene("36-secondary-sidebar",async()=>{await command("workbench.view.extension."+id+"-secondary");await ui.bounds(".part.auxiliarybar .monaco-list-row","Workspace");});
+   await scene("37-status-bar",async()=>{await open(source);await ui.bounds(".part.statusbar","workspace folders");});
+   await scene("38-notification-actions",async()=>{void command(id+".notify");await ui.bounds(".notifications-toasts","Resource inspection complete");});
+   await scene("39-progress",async()=>{void command(id+".progress");await ui.bounds(".notifications-toasts","Inspecting resources");});
+   await delay(4500);
+   await scene("40-diff-editor",async()=>{await command(id+".diff",uri(source),uri("demo.recipe.md"));await ui.bounds(".monaco-diff-editor");});
+   await scene("41-file-decorations",async()=>{await command("workbench.view.explorer");await command("revealInExplorer",uri(source));assert.equal(await command(id+".markResource",uri(source)),true);await ui.bounds(".monaco-list-row",source.split("/").at(-1)!);});
+   await scene("42-editor-decorations",async()=>{await open(source);assert.equal(await command(id+".decorateEditor"),true);await ui.bounds(".monaco-editor .glyph-margin");});
+   await scene("43-welcome-view",async()=>{await command("workbench.view.extension."+id+"-activity");assert.equal(await command(id+".toggleEmpty"),true);await ui.bounds(".part.sidebar","No resources to display.");});
+   await command(id+".toggleEmpty");
+   await scene("44-high-contrast",async()=>{await theme.update("colorTheme","Default High Contrast",vscode.ConfigurationTarget.Global);await delay(600);assert.equal(vscode.window.activeColorTheme.kind,vscode.ColorThemeKind.HighContrast);await open(source);});
+   {% endif %}
  }finally{
    ui.close();
    await theme.update("colorTheme",previousTheme,vscode.ConfigurationTarget.Global);
