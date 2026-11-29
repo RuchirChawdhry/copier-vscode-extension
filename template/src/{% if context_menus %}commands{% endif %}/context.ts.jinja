@@ -20,5 +20,10 @@ export function register(context: vscode.ExtensionContext): void {
     report.show(true);
     return result;
   };
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.resource", (uri: vscode.Uri) => inspect(uri)));
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.copyUri", async (uri: vscode.Uri) => { const value = uri.toString(); await vscode.env.clipboard.writeText(value); return value; }));
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.selection", (uri: vscode.Uri, selected?: vscode.Uri[]) => inspect(selected?.length ? selected : [uri])));
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.folder", (uri: vscode.Uri) => inspect(uri)));
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.json", (uri: vscode.Uri) => inspect(uri)));
   context.subscriptions.push(report, vscode.commands.registerCommand(id + ".context.inspect", inspect));
 }
