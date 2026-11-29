@@ -22,4 +22,4 @@ Run `task test:all` for unit and extension-host tests.
 The first dependency installation creates the project lockfile. Commit it before subsequent frozen installs.
 Use the full showcase as a reference, not as a requirement for minimal projects.
 
-Release status: v0.1.0 candidate. Check Actions for validation evidence.
+Release: v0.1.0. Check GitHub Releases and Actions for publication and validation evidence.

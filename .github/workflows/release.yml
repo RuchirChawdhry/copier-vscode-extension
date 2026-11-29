@@ -1,20 +1,63 @@
 name: Release template
 on:
   push:
+    branches: [main]
+    paths: ['.github/release-version']
     tags: ['v*']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: template-release
+  cancel-in-progress: false
 jobs:
   validate:
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@72c437119d6747bec170889e292c6d4e034400ae
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest]
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3298d3d8a46d889da57bbde6acb3cad7c8be316b
+    with:
+      runner: ${{ matrix.runner }}
+      render-template: true
+      preset: full
+  minimum-version:
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3298d3d8a46d889da57bbde6acb3cad7c8be316b
     with:
       render-template: true
       preset: full
+      vscode-version: '1.146.0'
   publish:
-    needs: validate
+    needs: [validate, minimum-version]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - env:
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish validated release
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            tag=$(cat .github/release-version)
+          else
+            echo "::error::Release must originate from main or a release tag."
+            exit 1
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Invalid release version: $tag"; exit 1; }
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            [[ "$(git rev-parse "$tag^{commit}")" == "$GITHUB_SHA" ]] || { echo "::error::Existing tag points to a different commit."; exit 1; }
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release already exists."
+              exit 0
+            fi
+            gh release create "$tag" --verify-tag --title "$tag" --generate-notes
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          fi
