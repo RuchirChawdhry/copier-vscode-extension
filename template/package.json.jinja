@@ -29,7 +29,11 @@
     "@vscode/vsce": "3.5.0"{# dependencies #}
   },
   "contributes": {
-    "commands": [{"command":"[[ extension_id ]].hello","title":"[[ extension_id ]]: Hello"}{# commands #}]
-    {# contributions #}
+    "commands": [{"command":"[[ extension_id ]].hello","title":"[[ extension_id ]]: Hello"}{% if native_ui %}, {"command":"[[ extension_id ]].refresh","title":"[[ extension_id ]]: Refresh"},{"command":"[[ extension_id ]].select","title":"[[ extension_id ]]: Select item"}{% endif %}
+{# commands #}]
+    , "configuration": {"title":"[[ project_name ]]","properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
+{% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]].activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]].panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
+{% if native_ui %}, "views": {"[[ extension_id ]].activity":[{"id":"[[ extension_id ]].tree","name":"Project"}],"[[ extension_id ]].panel":[{"id":"[[ extension_id ]].info","name":"Project information"}]}{% endif %}
+{# contributions #}
   }
 }

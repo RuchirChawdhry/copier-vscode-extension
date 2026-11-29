@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { id, initialize } from "./core";
+{% if native_ui %}import { register as native } from "./native";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -7,7 +8,8 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.commands.registerCommand(id+".hello", () => {
     void vscode.window.showInformationMessage("Hello from "+id);
   }));
-  {# registration #}
+  {% if native_ui %}  native(context);{% endif %}
+{# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }
 export function deactivate(): void {}
