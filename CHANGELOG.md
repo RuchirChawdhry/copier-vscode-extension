@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- Run regular and release validation on Ubuntu; reserve Windows for manual WinApp screenshot capture.
+- Categorize the 44 existing screenshots without recapture and validate gallery publication.
+- Decouple release scheduling from screenshot refreshes.
+
 ## 0.3.1
 
 - Link the published wiki, repository README and Starlight navigation.

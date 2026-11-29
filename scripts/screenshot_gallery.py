@@ -13,11 +13,13 @@ def inventory():
     return json.loads((GALLERY / "gallery.json").read_text(encoding="utf-8"))
 
 
-def validate(root, paths):
+def validate(root, paths, *, complete=True):
     report = json.loads((root / "capture-report.json").read_text(encoding="utf-8"))
     names = [entry["name"] for entry in report]
-    if len(names) != len(paths) or set(names) != set(paths):
+    if not names or len(names) != len(set(names)) or not set(names) <= set(paths):
         raise ValueError("Capture report does not match screenshot inventory")
+    if complete and set(names) != set(paths):
+        raise ValueError("Capture report is incomplete")
     for entry in report:
         image = root / paths[entry["name"]]
         if not entry["ok"] or not image.is_file():
@@ -47,8 +49,10 @@ def main():
     if args.publish:
         publish(args.publish, GALLERY)
     else:
-        validate(GALLERY, inventory())
-    print(f"Verified {len(inventory())} WinApp screenshots")
+        report = validate(GALLERY, inventory(), complete=False)
+        print(f"Verified {len(report)} previously captured WinApp screenshots")
+        return
+    print(f"Published {len(inventory())} WinApp screenshots")
 
 
 if __name__ == "__main__":

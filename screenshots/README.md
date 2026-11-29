@@ -2,7 +2,7 @@
 
 The gallery is refreshed only by manually running [Workbench screenshots](https://github.com/RuchirChawdhry/copier-vscode-extension/actions/workflows/screenshots.yml). Capture uses Microsoft WinApp CLI v0.8.0 and the VS Code 1.148.0 development host HWND, not a desktop capture. CI uses the pinned public tickets-editor checkout and generated fixtures; no changes are pushed to tickets-editor.
 
-All 44 original screenshot names are preserved. The capture report and gallery inventory are machine-readable. Routine Ubuntu CI and releases validate the stored gallery without starting Windows capture.
+All 44 original screenshot names are preserved. The capture report and gallery inventory are machine-readable. Routine Ubuntu CI and releases validate the last successful capture without starting Windows capture. Newly added scenarios can be released before a manual capture; the gallery represents the last successful capture, not necessarily the current revision. To add scenarios, update gallery.json and the harness together. The next manual run must capture all declared scenarios before publication.
 
 ## Workbench
 

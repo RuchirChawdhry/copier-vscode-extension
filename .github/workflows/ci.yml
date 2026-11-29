@@ -5,12 +5,16 @@ on:
     paths:
       - 'template/**'
       - 'tests/**'
+      - 'scripts/screenshot_gallery.py'
+      - 'screenshots/gallery.json'
       - 'copier.yml'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
       - 'template/**'
       - 'tests/**'
+      - 'scripts/screenshot_gallery.py'
+      - 'screenshots/gallery.json'
       - 'copier.yml'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
