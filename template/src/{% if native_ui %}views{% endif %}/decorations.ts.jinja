@@ -17,6 +17,18 @@ export class ResourceDecorations implements vscode.FileDecorationProvider,vscode
 }
 export function registerDecorations(context:vscode.ExtensionContext):void{
   const provider=new ResourceDecorations();
+  const type=vscode.window.createTextEditorDecorationType({
+    isWholeLine:true,backgroundColor:new vscode.ThemeColor("editor.selectionHighlightBackground"),
+    overviewRulerColor:new vscode.ThemeColor("editorOverviewRuler.infoForeground"),overviewRulerLane:vscode.OverviewRulerLane.Right,
+    gutterIconPath:vscode.Uri.joinPath(context.extensionUri,"resources","marker.svg"),gutterIconSize:"contain",
+    after:{contentText:"  • marked",color:new vscode.ThemeColor("editorCodeLens.foreground")}
+  });
+  context.subscriptions.push(type,vscode.commands.registerCommand(id+".decorateEditor",()=>{
+    const editor=vscode.window.activeTextEditor;
+    if(!editor)return false;
+    const line=editor.document.lineAt(editor.selection.active.line);
+    editor.setDecorations(type,[line.range]);return true;
+  }),vscode.commands.registerCommand(id+".clearDecorations",()=>vscode.window.activeTextEditor?.setDecorations(type,[])));
   context.subscriptions.push(provider,vscode.window.registerFileDecorationProvider(provider),
     vscode.commands.registerCommand(id+".markResource",(uri?:vscode.Uri)=>{
       const target=uri??vscode.window.activeTextEditor?.document.uri;
