@@ -61,13 +61,20 @@ export async function connect(port: string) {
     await send("Input.dispatchKeyEvent",{type:"rawKeyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
     await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
   }
-  async function screenPoint(selector:string,offset:{x:number;y:number}):Promise<string>{
+  async function clientPoint(selector:string,offset:{x:number;y:number}):Promise<string>{
     const b=await bounds(selector);
-    const screen=await evaluate<{x:number;y:number;scale:number}>("({x:window.screenX,y:window.screenY,scale:window.devicePixelRatio})");
-    return Math.round((screen.x+b.x+offset.x)*screen.scale)+","+Math.round((screen.y+b.y+offset.y)*screen.scale);
+    const scale=await evaluate<number>("window.devicePixelRatio");
+    return Math.round((b.x+offset.x)*scale)+","+Math.round((b.y+offset.y)*scale);
   }
   async function visibleLabels():Promise<string[]>{
     return evaluate<string[]>("Array.from(document.querySelectorAll('.monaco-menu .action-item,.quick-input-widget .monaco-list-row,.part.sidebar .monaco-list-row')).filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>e.textContent.trim()+' '+(e.getAttribute('aria-label')||'')).slice(0,40)");
   }
-  return {bounds,click,hover,escape,screenPoint,visibleLabels,close:()=>socket.close()};
+  async function keys(value:string):Promise<void>{
+    const shift=value.startsWith("Shift+");
+    const key=shift?value.slice(6):value;
+    const vk=key==="F10"?121:key==="Enter"?13:key==="ArrowDown"?40:0;
+    await send("Input.dispatchKeyEvent",{type:"rawKeyDown",key,code:key,windowsVirtualKeyCode:vk,modifiers:shift?8:0});
+    await send("Input.dispatchKeyEvent",{type:"keyUp",key,code:key,windowsVirtualKeyCode:vk,modifiers:shift?8:0});
+  }
+  return {bounds,click,hover,escape,keys,clientPoint,visibleLabels,close:()=>socket.close()};
 }

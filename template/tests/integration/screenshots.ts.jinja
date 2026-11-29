@@ -93,7 +93,7 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("18-walkthrough",async()=>{await command("workbench.action.openWalkthrough","[[ publisher ]].[[ extension_id ]]#"+id+".start");await ui.bounds(".gettingStartedContainer");});
    {% endif %}
    {% if context_menus %}
-   await scene("19-context-editor",async()=>{await open(source);await command("workbench.action.focusActiveEditorGroup");await ui.click(".monaco-editor .view-line","","right",0,{x:30,y:6});await ui.bounds(".monaco-menu","Inspect Editor");});
+   await scene("19-context-editor",async()=>{await command("workbench.action.closePanel");await command("workbench.action.closeAllEditors");const editor=await open(source);editor.selection=new vscode.Selection(0,0,0,0);await ui.bounds(".monaco-editor .view-lines");await command("workbench.action.focusActiveEditorGroup");await ui.keys("Shift+F10");await ui.bounds(".monaco-menu","Inspect Editor");});
    await scene("20-context-editor-tab",async()=>{await open(source);await ui.click(".tab",source.split("/").at(-1)!,"right");await ui.bounds(".monaco-menu","Inspect Editor Tab");});
    await scene("21-context-editor-line",async()=>{await open(source);await ui.click(".monaco-editor .line-numbers","","right");await ui.bounds(".monaco-menu","Inspect Line");});
    {% if terminal %}
@@ -104,7 +104,7 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("24-context-tree",async()=>{await command("workbench.view.extension."+id+"-activity");await ui.click(".monaco-list-row","Workspace","right");await ui.bounds(".monaco-menu","Inspect Context");});
    {% endif %}
    {% if webview %}
-   await scene("25-context-webview",async()=>{await command(id+".dashboard");const point=await ui.screenPoint(".webview",{x:50,y:50});await exec("powershell.exe",["-NoProfile","-File",resolve(root,"scripts/capture.ps1"),"-RightClickAt",point],{timeout:30000});await ui.bounds(".monaco-menu","Inspect Webview Section");});
+   await scene("25-context-webview",async()=>{await command("workbench.action.closePanel");await command("workbench.action.closeAllEditors");await command(id+".dashboard");await ui.bounds("iframe.webview.ready");await delay(1000);const point=await ui.clientPoint("iframe.webview.ready",{x:40,y:40});await exec("powershell.exe",["-NoProfile","-File",resolve(root,"scripts/capture.ps1"),"-RightClickClient",point],{timeout:30000});await ui.bounds(".monaco-menu","Inspect Webview Section");});
    {% endif %}
    {% if testing_provider %}
    await scene("26-context-testing",async()=>{await command("workbench.view.extension.test");await ui.click(".monaco-list-row","Matching values","right");await ui.bounds(".monaco-menu","Inspect Context");});
