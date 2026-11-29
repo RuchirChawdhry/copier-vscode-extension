@@ -110,5 +110,69 @@
   {
     "name": "28-context-multiselect",
     "ok": true
+  },
+  {
+    "name": "29-tree-hierarchy",
+    "ok": true
+  },
+  {
+    "name": "30-tree-checkboxes",
+    "ok": true
+  },
+  {
+    "name": "31-tree-drag-drop",
+    "ok": true
+  },
+  {
+    "name": "32-quick-pick-multiple",
+    "ok": true
+  },
+  {
+    "name": "33-quick-pick-wizard",
+    "ok": true
+  },
+  {
+    "name": "34-quick-pick-actions",
+    "ok": true
+  },
+  {
+    "name": "35-input-validation",
+    "ok": true
+  },
+  {
+    "name": "36-secondary-sidebar",
+    "ok": true
+  },
+  {
+    "name": "37-status-bar",
+    "ok": true
+  },
+  {
+    "name": "38-notification-actions",
+    "ok": true
+  },
+  {
+    "name": "39-progress",
+    "ok": true
+  },
+  {
+    "name": "40-diff-editor",
+    "ok": true
+  },
+  {
+    "name": "41-file-decorations",
+    "ok": true
+  },
+  {
+    "name": "42-editor-decorations",
+    "ok": true
+  },
+  {
+    "name": "43-welcome-view",
+    "ok": true
+  },
+  {
+    "name": "44-high-contrast",
+    "ok": true
   }
 ]
