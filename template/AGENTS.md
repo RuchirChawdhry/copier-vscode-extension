@@ -14,3 +14,5 @@
 
 - For native context menus, declare commands and menu entries in package.json. Use when clauses and command enablement. Keep context-specific handlers small and return testable results.
 - When context menus are enabled, see docs/context-menus.md. Do not use workbench internals in extension runtime code. Screenshot automation is test-only.
+
+- Native UI examples: see docs/native-ui.md when native_ui is enabled. Keep native views, commands, decorations and theme modules separate. Do not add application business logic to the template.
