@@ -15,8 +15,10 @@ export async function screenshots(root:string,dir:string):Promise<void>{
  const workspace=vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? resolve(root,"examples");
  const uri=(name:string)=>vscode.Uri.file(resolve(workspace,name));
  const source=process.env.SHOWCASE_WORKSPACE ? "src/shared/contracts.ts" : "demo.recipe.md";
+ {% if context_menus %}
  const resource=process.env.SHOWCASE_WORKSPACE ? "README.md" : "demo.recipe.md";
  const jsonResource=process.env.SHOWCASE_WORKSPACE ? "package.json" : "example.example.json";
+ {% endif %}
  const open=async(name:string)=>vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri(name)));
  const results:{name:string;ok:boolean;error?:string}[]=[];
  const theme=vscode.workspace.getConfiguration("workbench");
