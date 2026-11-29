@@ -61,6 +61,9 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].searchFiles","title":"[[ extension_id ]]: Search workspace files"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].inputExample","title":"[[ extension_id ]]: Enter validated label"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].secretInput","title":"[[ extension_id ]]: Masked input example"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].openFiles","title":"[[ extension_id ]]: Choose files"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].openFolder","title":"[[ extension_id ]]: Choose folder"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].saveDestination","title":"[[ extension_id ]]: Choose save destination"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
