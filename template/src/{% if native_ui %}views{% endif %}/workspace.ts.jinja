@@ -2,7 +2,10 @@ import * as vscode from "vscode";
 
 export type Node = { label: string; parent?: Node; uri?: vscode.Uri; directory?: boolean };
 
-export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Disposable {
+export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.TreeDragAndDropController<Node>, vscode.Disposable {
+  readonly dragMimeTypes = ["text/uri-list"];
+  readonly dropMimeTypes = ["text/uri-list"];
+  readonly dropped: Node[] = [];
   private readonly changes = new vscode.EventEmitter<Node | undefined>();
   readonly onDidChangeTreeData = this.changes.event;
   readonly roots: Node[] = [{label:"Workspace",directory:true},{label:"Commands",directory:true},{label:"Diagnostics",directory:true}];
@@ -13,6 +16,19 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Disp
     if (node) this.children.delete(node); else this.children.clear();
     if(!node) this.checked.clear();
     this.changes.fire(node);
+  }
+  handleDrag(source: readonly Node[], transfer: vscode.DataTransfer): void {
+    transfer.set("text/uri-list",new vscode.DataTransferItem(source.flatMap(node=>node.uri?[node.uri.toString()]:[]).join("\r\n")));
+  }
+  async handleDrop(target: Node | undefined, transfer: vscode.DataTransfer, token: vscode.CancellationToken): Promise<void> {
+    const item=transfer.get("text/uri-list");
+    if(!item||token.isCancellationRequested)return;
+    for(const value of (await item.asString()).split(/\r?\n/).filter(line=>line&&!line.startsWith("#"))){
+      const uri=vscode.Uri.parse(value);
+      this.dropped.push({label:uri.path.split("/").at(-1)??uri.path,uri,parent:this.roots[1]});
+    }
+    this.refresh(this.roots[1]);
+    void target;
   }
   getParent(node: Node): Node | undefined { return node.parent; }
   async getChildren(node?: Node): Promise<Node[]> {
@@ -26,7 +42,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Disp
     } else if (node === this.roots[0]) {
       result = (vscode.workspace.workspaceFolders??[]).map(folder=>({label:folder.name,parent:node,uri:folder.uri,directory:true}));
     } else if (node === this.roots[1]) {
-      result = [{label:"Select item",parent:node}];
+      result = [{label:"Select item",parent:node},...this.dropped];
     } else if (node === this.roots[2]) {
       result = [{label:"Ready",parent:node}];
     }

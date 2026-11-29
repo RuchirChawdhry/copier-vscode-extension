@@ -3,8 +3,8 @@ import { id } from "./core";
 import { WorkspaceTree, type Node } from "./views/workspace";
 export function register(context:vscode.ExtensionContext):void {
  const provider=new WorkspaceTree();
- const tree=vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true});
- const info=vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true});
+ const tree=vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true,dragAndDropController:provider});
+ const info=vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true,dragAndDropController:provider});
  const log=vscode.window.createOutputChannel(id+" Views",{log:true});
  const track=(view:vscode.TreeView<Node>)=>{
    context.subscriptions.push(view.onDidChangeSelection(e=>log.info("Selection",e.selection.map(node=>node.label))),view.onDidChangeVisibility(e=>log.info("Visibility",e.visible)),view.onDidChangeCheckboxState(e=>{
