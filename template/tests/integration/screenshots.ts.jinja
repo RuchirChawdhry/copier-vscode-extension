@@ -12,7 +12,11 @@ export async function screenshots(root:string,dir:string):Promise<void>{
  const id="[[ extension_id ]]";
  const ui=await connect(process.env.SCREENSHOT_CDP_PORT!);
  const command=(name:string,...args:unknown[])=>vscode.commands.executeCommand(name,...args);
- const uri=(name:string)=>vscode.Uri.file(resolve(root,"examples",name));
+ const workspace=vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? resolve(root,"examples");
+ const uri=(name:string)=>vscode.Uri.file(resolve(workspace,name));
+ const source=process.env.SHOWCASE_WORKSPACE ? "src/shared/contracts.ts" : "demo.recipe.md";
+ const resource=process.env.SHOWCASE_WORKSPACE ? "README.md" : "demo.recipe.md";
+ const jsonResource=process.env.SHOWCASE_WORKSPACE ? "package.json" : "example.example.json";
  const open=async(name:string)=>vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri(name)));
  const results:{name:string;ok:boolean;error?:string}[]=[];
  const theme=vscode.workspace.getConfiguration("workbench");
@@ -38,7 +42,7 @@ export async function screenshots(root:string,dir:string):Promise<void>{
  try{
    await command("workbench.action.closeAllEditors");
    await command("workbench.action.closePanel");
-   await scene("01-overview",async()=>{await open("demo.recipe.md");await command("workbench.view.explorer");});
+   await scene("01-overview",async()=>{await open(source);await command("workbench.view.explorer");});
    {% if native_ui %}
    await scene("02-activity-bar",async()=>{await command("workbench.view.extension."+id+"-activity");await ui.bounds(".monaco-list-row","Workspace");});
    {% endif %}
@@ -47,10 +51,10 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("04-quick-pick",async()=>{void command(id+".select");await ui.bounds(".quick-input-widget","Workspace");});
    {% endif %}
    {% if context_menus %}
-   await scene("05-context-menu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md","right");await ui.bounds(".monaco-menu",[[ project_name | tojson ]]);});
+   await scene("05-context-menu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row",resource,"right");await ui.bounds(".monaco-menu",[[ project_name | tojson ]]);});
    {% endif %}
    {% if native_ui %}
-   await scene("06-editor-toolbar",async()=>{await open("demo.recipe.md");await ui.bounds(".editor-actions");});
+   await scene("06-editor-toolbar",async()=>{await open(source);await ui.bounds(".editor-actions");});
    {% endif %}
    await scene("07-settings",async()=>{await command("workbench.action.openSettings","@ext:[[ publisher ]]."+id);await ui.bounds(".settings-editor");});
    {% if webview %}
@@ -86,9 +90,9 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("18-walkthrough",async()=>{await command("workbench.action.openWalkthrough","[[ publisher ]].[[ extension_id ]]#"+id+".start");await ui.bounds(".gettingStartedContainer");});
    {% endif %}
    {% if context_menus %}
-   await scene("19-context-editor",async()=>{await open("demo.recipe.md");await command("editor.action.showContextMenu");await ui.bounds(".monaco-menu","Inspect Editor");});
-   await scene("20-context-editor-tab",async()=>{await open("demo.recipe.md");await ui.click(".tab","demo.recipe.md","right");await ui.bounds(".monaco-menu","Inspect Editor Tab");});
-   await scene("21-context-editor-line",async()=>{await open("demo.recipe.md");await ui.click(".monaco-editor .line-numbers","","right");await ui.bounds(".monaco-menu","Inspect Line");});
+   await scene("19-context-editor",async()=>{await open(source);await ui.click(".monaco-editor .view-lines","","right");await ui.bounds(".monaco-menu","Inspect Editor");});
+   await scene("20-context-editor-tab",async()=>{await open(source);await ui.click(".tab",source.split("/").at(-1)!,"right");await ui.bounds(".monaco-menu","Inspect Editor Tab");});
+   await scene("21-context-editor-line",async()=>{await open(source);await ui.click(".monaco-editor .line-numbers","","right");await ui.bounds(".monaco-menu","Inspect Line");});
    {% if terminal %}
    await scene("22-context-terminal",async()=>{await command(id+".demoTerminal");await ui.click(".terminal-wrapper","","right");await ui.bounds(".monaco-menu","Inspect Context");});
    await scene("23-context-terminal-tab",async()=>{await ui.click(".terminal-tabs-entry","","right");await ui.bounds(".monaco-menu","Inspect Context");});
@@ -102,8 +106,8 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    {% if testing_provider %}
    await scene("26-context-testing",async()=>{await command("workbench.view.testing");await ui.click(".monaco-list-row","Example tests","right");await ui.bounds(".monaco-menu","Inspect Context");});
    {% endif %}
-   await scene("27-context-submenu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md","right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource");await ui.hover(".monaco-menu .action-item","Workspace");await ui.bounds(".monaco-menu","Inspect Workspace");});
-   await scene("28-context-multiselect",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md");await ui.click(".monaco-list-row","example.example.json","left",2);await ui.click(".monaco-list-row","example.example.json","right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource Selection");});
+   await scene("27-context-submenu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row",resource,"right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource");await ui.hover(".monaco-menu .action-item","Workspace");await ui.bounds(".monaco-menu","Inspect Workspace");});
+   await scene("28-context-multiselect",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row",resource);await ui.click(".monaco-list-row",jsonResource,"left",2);await ui.click(".monaco-list-row",jsonResource,"right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource Selection");});
    {% endif %}
  }finally{
    ui.close();

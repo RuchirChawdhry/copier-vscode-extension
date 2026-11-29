@@ -14,12 +14,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   capture:
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3047782dfe48a01ec039f9a3f0800c532a1cdae8
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
       runner: windows-latest
       preset: full
       render-template: true
       screenshots: true
+      vscode-version: '1.148.0'
+      showcase-repository: RuchirChawdhry/tickets-editor
+      showcase-ref: '038503ad0857555fb8ab51c64fa5ac8763a82848'
   publish:
     needs: capture
     if: github.ref == 'refs/heads/main'

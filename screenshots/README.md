@@ -1,5 +1,7 @@
 # Workbench screenshots
 
+CI checks out the public tickets-editor repository at commit 038503ad and adds the generated example fixtures to the disposable checkout. No changes are pushed to tickets-editor.
+
 The full preset captures the original 18 agreed workbench scenarios, followed by ten context menu scenarios. WinApp captures only the development host window. The workflow publishes images and a capture report only when all applicable scenarios pass. Failed runs retain their capture artifacts and report for diagnosis.
 
 | File | Scenario |

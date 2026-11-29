@@ -21,4 +21,4 @@ if(process.env.SCREENSHOT_DIR){
  process.env.SCREENSHOT_CDP_PORT=String(port);
  screenshotArgs.push("--remote-debugging-port="+port,"--remote-debugging-address=127.0.0.1");
 }
-try{await runTests({version:process.env.VSCODE_VERSION||"1.148.0",extensionDevelopmentPath:resolve(process.env.EXTENSION_TEST_PATH||"."),extensionTestsPath:resolve("dist/test/extension.test.js"),launchArgs:[resolve("examples"),"--user-data-dir="+join(profile,"user"),"--extensions-dir="+join(profile,"extensions"),"--disable-workspace-trust","--skip-welcome","--skip-release-notes",...screenshotArgs]});}finally{rmSync(profile,{recursive:true,force:true});}
+try{await runTests({version:process.env.VSCODE_VERSION||"1.148.0",extensionDevelopmentPath:resolve(process.env.EXTENSION_TEST_PATH||"."),extensionTestsPath:resolve("dist/test/extension.test.js"),launchArgs:[resolve(process.env.SHOWCASE_WORKSPACE||"examples"),"--user-data-dir="+join(profile,"user"),"--extensions-dir="+join(profile,"extensions"),"--disable-workspace-trust","--skip-welcome","--skip-release-notes",...screenshotArgs]});}finally{rmSync(profile,{recursive:true,force:true});}
