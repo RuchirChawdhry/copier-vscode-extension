@@ -50,3 +50,6 @@ testing_provider:
 virtual_filesystem:
   type: bool
   default: "[[ preset == 'full' ]]"
+context_menus:
+  type: bool
+  default: "[[ preset != 'minimal' ]]"

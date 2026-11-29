@@ -40,11 +40,17 @@
 {% if file_watcher %}, {"command":"[[ extension_id ]].index","title":"[[ extension_id ]]: Show file index"}{% endif %}
 {% if terminal %}, {"command":"[[ extension_id ]].capture","title":"[[ extension_id ]]: Copy last shell execution"},{"command":"[[ extension_id ]].demoTerminal","title":"[[ extension_id ]]: Open demo terminal"}{% endif %}
 {% if virtual_filesystem %}, {"command":"[[ extension_id ]].report","title":"[[ extension_id ]]: Open virtual report"},{"command":"[[ extension_id ]].virtual","title":"[[ extension_id ]]: Open virtual file"}{% endif %}
+, {"command":"[[ extension_id ]].context.inspect","title":"Inspect Context","category":[[ project_name | tojson ]]}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
 {% if native_ui %}, "views": {"[[ extension_id ]]-activity":[{"id":"[[ extension_id ]].tree","name":"Project"}],"[[ extension_id ]]-panel":[{"id":"[[ extension_id ]].info","name":"Project information"}]}{% endif %}
-{% if native_ui %}, "menus": {"explorer/context":[{"command":"[[ extension_id ]].select","group":"navigation"}],"editor/context":[{"command":"[[ extension_id ]].prompt"}],"terminal/context":[{"command":"[[ extension_id ]].prompt"}],"editor/title":[{"command":"[[ extension_id ]].prompt","group":"navigation"}],"view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree","group":"navigation"}],"view/item/context":[{"command":"[[ extension_id ]].select","when":"view == [[ extension_id ]].tree","group":"inline"}]}{% endif %}
+{% if native_ui or context_menus %}, "menus": {
+{% if native_ui %}"editor/title":[{"command":"[[ extension_id ]].prompt","group":"navigation"}],
+"view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree","group":"navigation"}]{% if context_menus %},{% endif %}{% endif %}
+{% if context_menus %}"commandPalette":[{"command":"[[ extension_id ]].context.inspect","when":"false"}]{% endif %}
+{# context menus #}
+}{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
 {% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]}]}]{% endif %}
 {% if custom_editor %}, "customEditors": [{"viewType":"[[ extension_id ]].json","displayName":"Visual JSON","selector":[{"filenamePattern":"*.example.json"}],"priority":"option"},{"viewType":"[[ extension_id ]].binary","displayName":"Hex Viewer","selector":[{"filenamePattern":"*.bin"}],"priority":"option"}]{% endif %}

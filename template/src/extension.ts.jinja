@@ -11,6 +11,7 @@ import { id, initialize } from "./core";
 {% if notebook %}import { register as notebooks } from "./notebooks";{% endif %}
 {% if testing_provider %}import { register as testing } from "./testing";{% endif %}
 {% if virtual_filesystem %}import { register as filesystem } from "./filesystem";{% endif %}
+{% if context_menus %}import { register as contextMenus } from "./commands/context";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -29,6 +30,7 @@ export function activate(context: vscode.ExtensionContext): void {
 {% if notebook %}  notebooks(context);{% endif %}
 {% if testing_provider %}  testing(context);{% endif %}
 {% if virtual_filesystem %}  filesystem(context);{% endif %}
+{% if context_menus %}  contextMenus(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }

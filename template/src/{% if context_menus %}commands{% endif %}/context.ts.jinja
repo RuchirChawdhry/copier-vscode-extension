@@ -1,0 +1,8 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export function register(context: vscode.ExtensionContext): void {
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.inspect", () => {
+    void vscode.window.showInformationMessage("Context action");
+  }));
+}
