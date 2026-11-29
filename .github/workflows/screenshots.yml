@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   capture:
-    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3298d3d8a46d889da57bbde6acb3cad7c8be316b
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@3047782dfe48a01ec039f9a3f0800c532a1cdae8
     with:
       runner: windows-latest
       preset: full
@@ -35,7 +35,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add screenshots/*.png
+          git rm --ignore-unmatch screenshots/03-dashboard.png
+          git add screenshots/*.png screenshots/capture-report.json
           if ! git diff --cached --quiet; then
             git commit -m 'docs(screenshots): refresh workbench captures'
             git push origin HEAD:main
