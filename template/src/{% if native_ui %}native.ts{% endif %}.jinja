@@ -9,5 +9,5 @@ export function register(context:vscode.ExtensionContext):void {
   };
   const status=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
   status.text="$(check) "+id;status.command=id+".select";status.show();
-  context.subscriptions.push(changes,status,vscode.window.createTreeView(id+".tree",{treeDataProvider:provider}),vscode.window.createTreeView(id+".info",{treeDataProvider:provider}),vscode.commands.registerCommand(id+".refresh",()=>changes.fire()),vscode.commands.registerCommand(id+".select",async(label?:string)=>{const picked=label??await vscode.window.showQuickPick(["Workspace","Commands","Diagnostics"]);if(picked) void vscode.window.showInformationMessage(picked);}));
+  context.subscriptions.push(changes,status,vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true}),vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true}),vscode.commands.registerCommand(id+".refresh",()=>changes.fire()),vscode.commands.registerCommand(id+".select",async(label?:string)=>{const picked=label??await vscode.window.showQuickPick(["Workspace","Commands","Diagnostics"]);if(picked) void vscode.window.showInformationMessage(picked);}));
 }

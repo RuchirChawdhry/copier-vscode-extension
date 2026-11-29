@@ -40,7 +40,7 @@
 {% if file_watcher %}, {"command":"[[ extension_id ]].index","title":"[[ extension_id ]]: Show file index"}{% endif %}
 {% if terminal %}, {"command":"[[ extension_id ]].capture","title":"[[ extension_id ]]: Copy last shell execution"},{"command":"[[ extension_id ]].demoTerminal","title":"[[ extension_id ]]: Open demo terminal"}{% endif %}
 {% if virtual_filesystem %}, {"command":"[[ extension_id ]].report","title":"[[ extension_id ]]: Open virtual report"},{"command":"[[ extension_id ]].virtual","title":"[[ extension_id ]]: Open virtual file"}{% endif %}
-, {"command":"[[ extension_id ]].context.inspect","title":"Inspect Context","category":[[ project_name | tojson ]]}
+, {"command":"[[ extension_id ]].context.inspect","title":"Inspect Context","icon":"$(info)","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.resource","title":"Inspect Resource","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.copyUri","title":"Copy Resource URI","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.selection","title":"Inspect Resource Selection","category":[[ project_name | tojson ]]}
@@ -64,6 +64,7 @@
 {% if context_menus %}, "editor/title/context":[{"command":"[[ extension_id ]].context.tab","group":"9_context@1"}]{% endif %}
 {% if context_menus %}, "editor/lineNumber/context":[{"command":"[[ extension_id ]].context.line","group":"9_context@1"}]{% endif %}
 {% if context_menus and terminal %}, "terminal/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}], "terminal/title/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus and native_ui %}, "view/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"view == [[ extension_id ]].tree || view == [[ extension_id ]].info"},{"command":"[[ extension_id ]].context.inspect","group":"inline@1","when":"view == [[ extension_id ]].tree && viewItem == example"}]{% endif %}
 {# context menus #}
 }{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
