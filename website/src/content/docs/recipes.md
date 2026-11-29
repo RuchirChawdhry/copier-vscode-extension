@@ -17,3 +17,5 @@ title: Capability recipes
 | Virtual FS | filesystem.ts | Run Open virtual file |
  
 Modules exist only when enabled. Use the VS Code manifest as the source of truth for contributions.
+
+See [Native context menus](../context-menus/) for menu integration recipes.
