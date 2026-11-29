@@ -8,7 +8,7 @@ export function register(context:vscode.ExtensionContext):void {
   const right=vscode.window.createStatusBarItem(id+".statusBar.editor",vscode.StatusBarAlignment.Right,50);
   left.name="[[ extension_id ]]: Workspace";right.name="[[ extension_id ]]: Editor";
   {% if native_ui %}left.command=id+".select";right.command=id+".prompt";{% else %}left.command=id+".hello";right.command=id+".hello";{% endif %}
-  function refresh():void {renderWorkspace(left);renderEditor(right);left.show();right.show();}
+  function refresh():void {renderWorkspace(left);renderEditor(right);left.show();if(vscode.window.activeTextEditor)right.show();else right.hide();}
   context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
   refresh();
 }
