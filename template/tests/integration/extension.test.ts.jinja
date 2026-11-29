@@ -26,9 +26,9 @@ export async function run():Promise<void>{
  assert.deepEqual(await vscode.commands.executeCommand(prefix + "inspect", {label:"Workspace"}), [{label:"Workspace",keys:["label"]}]);
  assert.equal(await vscode.commands.executeCommand(prefix + "toggle"), false);
  assert.equal(await vscode.commands.executeCommand(prefix + "toggle"), true);
- const editor = await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({content:"example context",language:"plaintext"}));
+ const editor = await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(other));
  editor.selection = new vscode.Selection(0,0,0,7);
- assert.equal(await vscode.commands.executeCommand(prefix + "text"),"example");
+ assert.equal(await vscode.commands.executeCommand(prefix + "text"),editor.document.getText(editor.selection));
  assert.equal(await vscode.commands.executeCommand(prefix + "copyUri",uri),uri.toString());
  await vscode.commands.executeCommand("workbench.action.closeAllEditors");
  {% endif %}

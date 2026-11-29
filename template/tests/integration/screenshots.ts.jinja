@@ -47,22 +47,22 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("04-quick-pick",async()=>{void command(id+".select");await ui.bounds(".quick-input-widget","Workspace");});
    {% endif %}
    {% if context_menus %}
-   await scene("05-context-menu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md","right");await ui.bounds(".monaco-menu","[[ project_name ]]");});
+   await scene("05-context-menu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md","right");await ui.bounds(".monaco-menu",[[ project_name | tojson ]]);});
    {% endif %}
    {% if native_ui %}
    await scene("06-editor-toolbar",async()=>{await open("demo.recipe.md");await ui.bounds(".editor-actions");});
    {% endif %}
    await scene("07-settings",async()=>{await command("workbench.action.openSettings","@ext:[[ publisher ]].[[ extension_id ]]");await ui.bounds(".settings-editor");});
    {% if webview %}
-   await scene("08-webview-dark",async()=>{await theme.update("colorTheme","Default Dark Modern",vscode.ConfigurationTarget.Global);await command(id+".dashboard");await ui.bounds(".webview");});
-   await scene("09-webview-light",async()=>{await theme.update("colorTheme","Default Light Modern",vscode.ConfigurationTarget.Global);await delay(600);assert.equal(vscode.window.activeColorTheme.kind,vscode.ColorThemeKind.Light);await ui.bounds(".webview");});
+   await scene("08-webview-dark",async()=>{await theme.update("colorTheme","Dark Modern",vscode.ConfigurationTarget.Global);await command(id+".dashboard");await ui.bounds(".webview");});
+   await scene("09-webview-light",async()=>{await theme.update("colorTheme","Light Modern",vscode.ConfigurationTarget.Global);await delay(600);assert.equal(vscode.window.activeColorTheme.kind,vscode.ColorThemeKind.Light);await ui.bounds(".webview");});
    await theme.update("colorTheme",previousTheme,vscode.ConfigurationTarget.Global);
    {% endif %}
    {% if custom_editor %}
    await scene("10-custom-editor",async()=>{await command("vscode.openWith",uri("example.example.json"),id+".json");await ui.bounds(".webview");});
    {% endif %}
    {% if language_features %}
-   await scene("11-language-features",async()=>{const editor=await open("demo.recipe.md");editor.selection=new vscode.Selection(0,0,0,0);await ui.bounds(".codelens-decoration");});
+   await scene("11-language-features",async()=>{const editor=await open("demo.recipe.md");editor.selection=new vscode.Selection(0,0,0,0);await ui.bounds(".codelens-decoration");assert.ok(vscode.languages.getDiagnostics(editor.document.uri).length>0);await command("editor.action.showHover");await ui.bounds(".monaco-hover");});
    {% endif %}
    {% if terminal %}
    await scene("12-terminal",async()=>{await command(id+".demoTerminal");await ui.bounds(".terminal-wrapper");});
@@ -102,8 +102,8 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    {% if testing_provider %}
    await scene("26-context-testing",async()=>{await command("workbench.view.testing");await ui.click(".monaco-list-row","Example tests","right");await ui.bounds(".monaco-menu","Inspect Context");});
    {% endif %}
-   await scene("27-context-submenu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md","right");await ui.hover(".monaco-menu .action-item","[[ project_name ]]");await ui.bounds(".monaco-menu","Inspect Resource");await ui.hover(".monaco-menu .action-item","Workspace");await ui.bounds(".monaco-menu","Inspect Workspace");});
-   await scene("28-context-multiselect",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md");await ui.click(".monaco-list-row","example.example.json","left",2);await ui.click(".monaco-list-row","example.example.json","right");await ui.hover(".monaco-menu .action-item","[[ project_name ]]");await ui.bounds(".monaco-menu","Inspect Resource Selection");});
+   await scene("27-context-submenu",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md","right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource");await ui.hover(".monaco-menu .action-item","Workspace");await ui.bounds(".monaco-menu","Inspect Workspace");});
+   await scene("28-context-multiselect",async()=>{await command("workbench.view.explorer");await ui.click(".monaco-list-row","demo.recipe.md");await ui.click(".monaco-list-row","example.example.json","left",2);await ui.click(".monaco-list-row","example.example.json","right");await ui.hover(".monaco-menu .action-item",[[ project_name | tojson ]]);await ui.bounds(".monaco-menu","Inspect Resource Selection");});
    {% endif %}
  }finally{
    ui.close();
