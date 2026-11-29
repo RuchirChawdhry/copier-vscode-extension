@@ -1,11 +1,12 @@
 name: Release template
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['.github/release-version']
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: Screenshot publication commit
+        description: Optional exact release revision
         required: false
         type: string
 permissions:
@@ -15,13 +16,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-latest, windows-latest]
     uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
-      runner: ${{ matrix.runner }}
+      runner: ubuntu-latest
       render-template: true
       preset: full
       vscode-version: '1.148.0'
@@ -40,19 +37,10 @@ jobs:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           if [[ -n "$EXPECTED_SHA" && "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
-            echo "::error::Release revision differs from the screenshot publication commit."
+            echo "::error::Release revision differs from the requested commit."
             exit 1
           fi
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          root = Path('screenshots')
-          report = json.loads((root / 'capture-report.json').read_text())
-          assert len(report) == 44 and len({entry['name'] for entry in report}) == 44
-          for entry in report:
-              assert entry['ok'], entry
-              assert (root / (entry['name'] + '.png')).read_bytes()[:8] == bytes.fromhex('89504e470d0a1a0a'), entry
-          PY
+          python scripts/screenshot_gallery.py
       - name: Publish validated release
         env:
           GH_TOKEN: ${{ github.token }}

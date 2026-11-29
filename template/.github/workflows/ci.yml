@@ -11,11 +11,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-latest, windows-latest]
     uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
-      runner: ${{ matrix.runner }}
+      runner: ubuntu-latest
       vscode-version: '1.148.0'

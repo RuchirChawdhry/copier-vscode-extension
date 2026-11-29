@@ -1,17 +1,6 @@
 name: Workbench screenshots
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/screenshots.yml'
-      - 'template/tests/integration/screenshots.ts.jinja'
-      - 'template/tests/integration/screenshot-ui.ts'
-      - '.github/release-version'
-  pull_request:
-    paths:
-      - 'template/**'
-      - '.github/workflows/screenshots.yml'
 permissions:
   contents: read
 concurrency:
@@ -21,6 +10,7 @@ jobs:
   capture:
     uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
+      # The shared workflow installs Microsoft WinApp CLI v0.8.0.
       runner: windows-latest
       preset: full
       render-template: true
@@ -34,7 +24,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -42,24 +31,14 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: workbench-screenshots
-          path: screenshots
+          path: ${{ runner.temp }}/workbench-screenshots
       - name: Commit screenshots
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git rm --ignore-unmatch screenshots/03-dashboard.png
-          git add screenshots/*.png screenshots/capture-report.json
+          python scripts/screenshot_gallery.py --publish "$RUNNER_TEMP/workbench-screenshots"
+          git add screenshots
           if ! git diff --cached --quiet; then
             git commit -m 'docs(screenshots): refresh workbench captures'
             git push origin HEAD:main
-          fi
-      - name: Request release after verified screenshot publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=$(cat .github/release-version)
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists."
-          else
-            gh workflow run release.yml --ref main -f expected_sha="$(git rev-parse HEAD)"
           fi

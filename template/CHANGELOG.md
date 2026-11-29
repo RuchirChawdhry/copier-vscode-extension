@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Ubuntu-only generated extension CI.
+
 ## 0.3.1
 
 - Template documentation navigation fixes.

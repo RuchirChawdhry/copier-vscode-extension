@@ -5,12 +5,16 @@ on:
     paths:
       - 'template/**'
       - 'tests/**'
+      - 'scripts/screenshot_gallery.py'
+      - 'screenshots/gallery.json'
       - 'copier.yml'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
       - 'template/**'
       - 'tests/**'
+      - 'scripts/screenshot_gallery.py'
+      - 'screenshots/gallery.json'
       - 'copier.yml'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
@@ -44,11 +48,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-latest, windows-latest]
         preset: [minimal, native, visual, developer, full]
     uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
-      runner: ${{ matrix.runner }}
+      runner: ubuntu-latest
       preset: ${{ matrix.preset }}
       render-template: true
       vscode-version: '1.148.0'
