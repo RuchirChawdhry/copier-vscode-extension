@@ -1,10 +1,34 @@
 name: Documentation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'wiki/**'
+      - 'website/**'
+      - 'README.md'
+      - 'tests/test_docs.py'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'wiki/**'
+      - 'website/**'
+      - 'README.md'
+      - 'tests/test_docs.py'
+      - '.github/workflows/docs.yml'
 permissions:
   contents: read
 jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          python -c 'import runpy; tests = runpy.run_path("tests/test_docs.py"); tests["test_wiki_navigation"](); tests["test_website_navigation"]()'
   pages:
+    needs: links
     uses: RuchirChawdhry/ci-workflows/.github/workflows/pages-astro.yml@3e6633404741df0594ec40db4941b874b196d9a2
     permissions:
       contents: read
@@ -15,8 +39,10 @@ jobs:
       node-version: '24'
       package-manager: npm
       rss: true
-      publish: true
+      publish: ${{ github.event_name != 'pull_request' }}
   wiki:
+    needs: links
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     uses: RuchirChawdhry/ci-workflows/.github/workflows/wiki-publish.yml@3e6633404741df0594ec40db4941b874b196d9a2
     permissions:
       contents: write
