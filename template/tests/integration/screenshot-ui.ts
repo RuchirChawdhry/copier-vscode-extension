@@ -38,7 +38,7 @@ export async function connect(port: string) {
   }
   async function bounds(selector: string, text = "", exact = false): Promise<Bounds> {
     const match = exact ? "e.textContent.trim()==="+JSON.stringify(text)+" || e.getAttribute('aria-label')==="+JSON.stringify(text) : "(e.textContent+' '+(e.getAttribute('aria-label')||'')).includes("+JSON.stringify(text)+")";
-    const expression = "Array.from(document.querySelectorAll("+JSON.stringify(selector)+")).filter(e=>e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0 && getComputedStyle(e).visibility!=='hidden').find(e=>"+match+")?.getBoundingClientRect().toJSON()";
+    const expression = "((selector)=>{const walk=root=>[...root.querySelectorAll(selector),...Array.from(root.querySelectorAll('*')).flatMap(e=>e.shadowRoot?walk(e.shadowRoot):[])];return walk(document)} )("+JSON.stringify(selector)+").filter(e=>e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0 && getComputedStyle(e).visibility!=='hidden').find(e=>"+match+")?.getBoundingClientRect().toJSON()";
     for(let i=0;i<30;i++){
       const found=await evaluate<Bounds|undefined>(expression);
       if(found)return found;
@@ -67,7 +67,7 @@ export async function connect(port: string) {
     return Math.round((b.x+offset.x)*scale)+","+Math.round((b.y+offset.y)*scale);
   }
   async function visibleLabels():Promise<string[]>{
-    return evaluate<string[]>("Array.from(document.querySelectorAll('.monaco-menu .action-item,.quick-input-widget .monaco-list-row,.part.sidebar .monaco-list-row')).filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>e.textContent.trim()+' '+(e.getAttribute('aria-label')||'')).slice(0,40)");
+    return evaluate<string[]>("(()=>{const walk=root=>[...root.querySelectorAll('.monaco-menu .action-item,.quick-input-widget .monaco-list-row,.part.sidebar .monaco-list-row'),...Array.from(root.querySelectorAll('*')).flatMap(e=>e.shadowRoot?walk(e.shadowRoot):[])];return walk(document)})().filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>e.textContent.trim()+' '+(e.getAttribute('aria-label')||'')).slice(0,40)");
   }
   async function keys(value:string):Promise<void>{
     const shift=value.startsWith("Shift+");

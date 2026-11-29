@@ -93,7 +93,7 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    await scene("18-walkthrough",async()=>{await command("workbench.action.openWalkthrough","[[ publisher ]].[[ extension_id ]]#"+id+".start");await ui.bounds(".gettingStartedContainer");});
    {% endif %}
    {% if context_menus %}
-   await scene("19-context-editor",async()=>{await command("workbench.action.closePanel");await command("workbench.action.closeAllEditors");const editor=await open(source);editor.selection=new vscode.Selection(0,0,0,0);await command("workbench.action.focusActiveEditorGroup");const point=await ui.clientPoint(".monaco-editor .view-lines",{x:100,y:24});await exec("powershell.exe",["-NoProfile","-File",resolve(root,"scripts/capture.ps1"),"-RightClickClient",point],{timeout:30000});await ui.bounds(".monaco-menu","Inspect Editor");});
+   await scene("19-context-editor",async()=>{await command("workbench.action.closePanel");await command("workbench.action.closeAllEditors");const editor=await open(source);editor.selection=new vscode.Selection(0,0,0,0);await command("workbench.action.focusActiveEditorGroup");await command("editor.action.showContextMenu");await ui.bounds(".monaco-menu","Inspect Editor");});
    await scene("20-context-editor-tab",async()=>{await open(source);await ui.click(".tab",source.split("/").at(-1)!,"right");await ui.bounds(".monaco-menu","Inspect Editor Tab");});
    await scene("21-context-editor-line",async()=>{await open(source);await ui.click(".monaco-editor .line-numbers","","right");await ui.bounds(".monaco-menu","Inspect Line");});
    {% if terminal %}
