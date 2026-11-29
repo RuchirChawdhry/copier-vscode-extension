@@ -86,6 +86,7 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].decorateEditor","title":"[[ extension_id ]]: Mark active line"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].clearDecorations","title":"[[ extension_id ]]: Clear editor marks"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].theme","title":"[[ extension_id ]]: Inspect active theme"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].toggleEmpty","title":"[[ extension_id ]]: Toggle welcome view"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
@@ -117,13 +118,14 @@
 {# context menus #}
 }{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p","when":"editorTextFocus"},{"command":"[[ extension_id ]].pickMultiple","key":"ctrl+alt+shift+m","mac":"cmd+alt+shift+m","when":"view == [[ extension_id ]].tree && listFocus"}]{% endif %}
-{% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]}]}]{% endif %}
+{% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]},{"id":"tree","title":"Explore resources","description":"[Reveal workspace tree](command:[[ extension_id ]].revealTree)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].revealTree"]},{"id":"pick","title":"Select resources","description":"[Select multiple](command:[[ extension_id ]].pickMultiple)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].pickMultiple"]}]}]{% endif %}
 {% if custom_editor %}, "customEditors": [{"viewType":"[[ extension_id ]].json","displayName":"Visual JSON","selector":[{"filenamePattern":"*.example.json"}],"priority":"option"},{"viewType":"[[ extension_id ]].binary","displayName":"Hex Viewer","selector":[{"filenamePattern":"*.bin"}],"priority":"option"}]{% endif %}
 {% if task_provider %}, "taskDefinitions": [{"type":"go-task","required":["task"],"properties":{"task":{"type":"string","description":"Taskfile task name"}}}]{% endif %}
 {% if notebook %}, "notebooks": [{"type":"[[ extension_id ]].notebook","displayName":"Shell notebook","selector":[{"filenamePattern":"*.shellnb"}]}]{% endif %}
 {% if notebook %}, "notebookRenderer": [{"id":"[[ extension_id ]].renderer","displayName":"JSON renderer","mimeTypes":["application/vnd.example.result+json"],"entrypoint":"resources/renderer.js"}]{% endif %}
 {% if context_menus %}, "submenus":[{"id":"[[ extension_id ]].context.resources","label":[[ project_name | tojson ]]},{"id":"[[ extension_id ]].context.workspace","label":"Workspace"}]{% endif %}
 {% if native_ui %}, "colors":[{"id":"[[ extension_id ]].markedLine","description":"Example marked line foreground","defaults":{"dark":"#75BEFF","light":"#005A9E","highContrast":"#FFFFFF","highContrastLight":"#000000"}}]{% endif %}
+{% if native_ui %}, "viewsWelcome":[{"view":"[[ extension_id ]].tree","contents":"No resources to display.\n[Restore workspace tree](command:[[ extension_id ]].toggleEmpty)","when":"[[ extension_id ]].emptyTree"}]{% endif %}
 {# contributions #}
   }
 }

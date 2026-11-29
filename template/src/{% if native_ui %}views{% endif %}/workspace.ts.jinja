@@ -9,6 +9,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Tree
   private readonly changes = new vscode.EventEmitter<Node | undefined>();
   readonly onDidChangeTreeData = this.changes.event;
   filter = "";
+  empty = false;
   readonly roots: Node[] = [{label:"Workspace",directory:true},{label:"Commands",directory:true},{label:"Diagnostics",directory:true}];
   readonly checked = new Set<Node>();
   private readonly children = new Map<Node,Node[]>();
@@ -33,7 +34,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Tree
   }
   getParent(node: Node): Node | undefined { return node.parent; }
   async getChildren(node?: Node): Promise<Node[]> {
-    if (!node) return this.roots;
+    if (!node) return this.empty?[]:this.roots;
     const cached = this.children.get(node);
     if (cached) return cached.filter(child=>child.directory||child.label.toLowerCase().includes(this.filter));
     let result: Node[] = [];
