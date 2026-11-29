@@ -1,0 +1,15 @@
+<script>
+ const vscode=acquireVsCodeApi();
+ let count=$state(vscode.getState()?.count??0);
+ let status=$state("Ready");
+ function ping(){ count++; vscode.setState({count}); vscode.postMessage({type:"ping"}); }
+ $effect(()=>{const listener=e=>{if(e.data?.type==="pong")status="Connected";};window.addEventListener("message",listener);return()=>window.removeEventListener("message",listener);});
+</script>
+<main><h1>Project dashboard</h1><p>{status}</p><section><h2>Requests</h2><strong>{count}</strong></section><button onclick={ping}>Ping extension host</button></main>
+<style>
+ main{font-family:var(--vscode-font-family);color:var(--vscode-foreground);padding:1.5rem;max-width:40rem}
+ section{border:1px solid var(--vscode-panel-border);padding:1rem;margin-block:1rem}
+ button{background:var(--vscode-button-background);color:var(--vscode-button-foreground);border:1px solid transparent;padding:.5rem 1rem;cursor:pointer}
+ button:focus-visible{outline:1px solid var(--vscode-focusBorder)}
+ button:hover{background:var(--vscode-button-hoverBackground)}
+</style>

@@ -1,0 +1,15 @@
+import * as vscode from "vscode";
+import { id } from "./core";
+import { randomBytes } from "node:crypto";
+export function register(context:vscode.ExtensionContext):void {
+ context.subscriptions.push(vscode.commands.registerCommand(id+".dashboard",()=>{
+ const root=vscode.Uri.joinPath(context.extensionUri,"dist","webview");
+ const panel=vscode.window.createWebviewPanel(id+".dashboard","Dashboard",vscode.ViewColumn.One,{enableScripts:true,localResourceRoots:[root]});
+ const nonce=randomBytes(16).toString("hex");
+ const js=panel.webview.asWebviewUri(vscode.Uri.joinPath(root,"app.js"));
+ const css=panel.webview.asWebviewUri(vscode.Uri.joinPath(root,"app.css"));
+ panel.webview.html=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${panel.webview.cspSource}; script-src 'nonce-${nonce}';"><link rel="stylesheet" href="${css}"></head><body><div id="app"></div><script type="module" nonce="${nonce}" src="${js}"></script></body></html>`;
+ const sub=panel.webview.onDidReceiveMessage((message:unknown)=>{if(typeof message==="object"&&message!==null&&"type" in message&&message.type==="ping")void panel.webview.postMessage({type:"pong"});});
+ panel.onDidDispose(()=>sub.dispose());
+ }));
+}

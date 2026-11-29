@@ -8,7 +8,7 @@
   "main": "./dist/extension.js",
   "activationEvents": ["onStartupFinished"{# activation #}],
   "scripts": {
-    "build": "node esbuild.mjs",
+    "build": "node esbuild.mjs{% if webview %} && vite build --config webview/vite.config.mjs{% endif %}",
     "dev": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
@@ -26,11 +26,13 @@
     "prettier": "3.5.3",
     "@vscode/test-electron": "2.5.2",
     "@vscode/test-cli": "0.0.11",
-    "@vscode/vsce": "3.5.0"{# dependencies #}
+    "@vscode/vsce": "3.5.0"{% if webview %}, "svelte":"5.34.7","vite":"6.3.5","@sveltejs/vite-plugin-svelte":"5.1.0"{% endif %}
+{# dependencies #}
   },
   "contributes": {
     "commands": [{"command":"[[ extension_id ]].hello","title":"[[ extension_id ]]: Hello"}{% if native_ui %}, {"command":"[[ extension_id ]].refresh","title":"[[ extension_id ]]: Refresh"},{"command":"[[ extension_id ]].select","title":"[[ extension_id ]]: Select item"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].prompt","title":"[[ extension_id ]]: Enter value"}{% endif %}
+{% if webview %}, {"command":"[[ extension_id ]].dashboard","title":"[[ extension_id ]]: Open dashboard"}{% endif %}
 {# commands #}]
     , "configuration": {"title":"[[ project_name ]]","properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]].activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]].panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
