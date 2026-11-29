@@ -22,6 +22,27 @@ export function pickMultiple():Promise<readonly string[]|undefined>{
   });
 }
 
+export async function wizard():Promise<{resource:string;action:string}|undefined>{
+  let resource:string|undefined;
+  let step=1;
+  while(true){
+    const selected=await new Promise<string|undefined>(resolve=>{
+      const picker=vscode.window.createQuickPick();
+      picker.title="Resource action";picker.step=step;picker.totalSteps=2;
+      picker.items=(step===1?["Workspace","Commands","Diagnostics"]:["Inspect","Copy"]).map(label=>({label}));
+      picker.buttons=step===2?[vscode.QuickInputButtons.Back]:[];
+      picker.onDidTriggerButton(()=>{resolve("back");picker.hide();});
+      picker.onDidAccept(()=>{resolve(picker.selectedItems[0]?.label);picker.hide();});
+      picker.onDidHide(()=>{resolve(undefined);picker.dispose();});
+      picker.show();
+    });
+    if(!selected)return;
+    if(selected==="back"){step=1;continue;}
+    if(step===1){resource=selected;step=2;continue;}
+    return {resource:resource!,action:selected};
+  }
+}
+
 export function registerQuickInput(context:vscode.ExtensionContext):void{
-  context.subscriptions.push(vscode.commands.registerCommand(id+".pickMultiple",pickMultiple));
+  context.subscriptions.push(vscode.commands.registerCommand(id+".pickMultiple",pickMultiple),vscode.commands.registerCommand(id+".wizard",wizard));
 }
