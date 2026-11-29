@@ -1,0 +1,67 @@
+name: Refresh dependency lockfiles
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'template/package.json.jinja'
+      - 'template/pnpm-workspace.yaml'
+      - 'website/package.json'
+      - '.github/workflows/dependency-locks.yml'
+concurrency:
+  group: dependency-lockfiles
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: write
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: template/.node-version
+          package-manager-cache: false
+      - run: python -m pip install --disable-pip-version-check -r tests/requirements.txt
+      - name: Render dependency profiles
+        run: |
+          copier copy --defaults --vcs-ref HEAD -d preset=minimal . "$RUNNER_TEMP/minimal"
+          copier copy --defaults --vcs-ref HEAD -d preset=visual . "$RUNNER_TEMP/visual"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: '12.23.0'
+      - name: Resolve both extension lockfiles
+        run: |
+          pnpm --dir "$RUNNER_TEMP/minimal" install --lockfile-only --no-frozen-lockfile
+          pnpm --dir "$RUNNER_TEMP/visual" install --lockfile-only --no-frozen-lockfile
+          cp "$RUNNER_TEMP/minimal/pnpm-lock.yaml" 'template/{% if not webview %}pnpm-lock.yaml{% endif %}.jinja'
+          cp "$RUNNER_TEMP/visual/pnpm-lock.yaml" 'template/{% if webview %}pnpm-lock.yaml{% endif %}.jinja'
+      - name: Refresh and verify documentation lockfile
+        working-directory: website
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm ci
+          npm run build
+      - name: Commit exact lockfiles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- 'template/{% if not webview %}pnpm-lock.yaml{% endif %}.jinja' 'template/{% if webview %}pnpm-lock.yaml{% endif %}.jinja' website/package-lock.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'build(deps): regenerate exact extension and documentation lockfiles'
+          git push
+          gh workflow run ci.yml --ref main
