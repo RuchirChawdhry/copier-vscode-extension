@@ -8,3 +8,5 @@
 - [Repository](https://github.com/RuchirChawdhry/copier-vscode-extension)
 - [Documentation site](https://ruchirchawdhry.github.io/copier-vscode-extension/)
 - [Releases](https://github.com/RuchirChawdhry/copier-vscode-extension/releases)
+
+- [Status Bar](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Status-Bar)
