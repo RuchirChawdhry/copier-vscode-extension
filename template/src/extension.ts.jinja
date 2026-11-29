@@ -7,6 +7,7 @@ import { id, initialize } from "./core";
 {% if file_watcher %}import { register as watcher } from "./watcher";{% endif %}
 {% if language_features %}import { register as language } from "./language";{% endif %}
 {% if terminal %}import { register as terminal } from "./terminal";{% endif %}
+{% if task_provider %}import { register as tasks } from "./tasks";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -21,6 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
 {% if file_watcher %}  watcher(context);{% endif %}
 {% if language_features %}  language(context);{% endif %}
 {% if terminal %}  terminal(context);{% endif %}
+{% if task_provider %}  tasks(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }

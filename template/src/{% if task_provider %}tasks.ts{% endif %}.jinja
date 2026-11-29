@@ -1,0 +1,13 @@
+import * as vscode from "vscode";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+const exec=promisify(execFile);
+function make(folder:vscode.WorkspaceFolder,name:string):vscode.Task {
+ return new vscode.Task({type:"go-task",task:name},folder,name,"Taskfile",new vscode.ProcessExecution("task",[name],{cwd:folder.uri.fsPath}));
+}
+export function register(context:vscode.ExtensionContext):void {
+ context.subscriptions.push(vscode.tasks.registerTaskProvider("go-task",{
+ async provideTasks(){if(!vscode.workspace.isTrusted)return [];const result:vscode.Task[]=[];for(const folder of vscode.workspace.workspaceFolders??[]){try{const {stdout}=await exec("task",["--list-all","--json"],{cwd:folder.uri.fsPath});const data=JSON.parse(stdout) as {tasks:{name:string}[]};for(const item of data.tasks)result.push(make(folder,item.name));}catch{continue;}}return result;},
+ resolveTask(task){if(!vscode.workspace.isTrusted||typeof task.scope!=="object"||typeof task.definition.task!=="string")return undefined;return make(task.scope,task.definition.task);}
+ }));
+}
