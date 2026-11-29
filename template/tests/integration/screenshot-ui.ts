@@ -88,5 +88,10 @@ export async function connect(port: string) {
     }
     await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:tx,y:ty,button:"left",buttons:0,clickCount:1});
   }
-  return {bounds,click,hover,escape,keys,clientPoint,visibleLabels,type,drag,close:()=>socket.close()};
+  async function clientCenter(selector:string,text:string):Promise<string>{
+    const b=await bounds(selector,text);
+    const scale=await evaluate<number>("window.devicePixelRatio");
+    return Math.round((b.x+b.width/2)*scale)+","+Math.round((b.y+b.height/2)*scale);
+  }
+  return {bounds,click,hover,escape,keys,clientPoint,clientCenter,visibleLabels,type,drag,close:()=>socket.close()};
 }
