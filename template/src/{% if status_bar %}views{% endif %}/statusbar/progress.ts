@@ -52,7 +52,7 @@ export function registerOperation(context:vscode.ExtensionContext):StatusOperati
   context.subscriptions.push(operation,
     vscode.commands.registerCommand(id+".statusBar.start",()=>operation.start()),
     vscode.commands.registerCommand(id+".statusBar.cancel",()=>operation.cancel()),
-    vscode.commands.registerCommand(id+".statusBar.state",async(state?:State)=>{const values:State[]=["ready","success","warning","error","inactive"];const selected=state??await vscode.window.showQuickPick(values,{title:"Status bar state"});if(selected&&values.includes(selected)){operation.cancel();operation.render(selected);return operation.snapshot();}}),
+    vscode.commands.registerCommand(id+".statusBar.state",async(state?:State)=>{const values:State[]=["ready","success","warning","error","inactive"];const picked=state?{label:state}:await vscode.window.showQuickPick(values.map(label=>({label})),{title:"Status bar state"});const selected=picked?.label;if(selected&&values.includes(selected)){operation.cancel();operation.render(selected);return operation.snapshot();}}),
     vscode.commands.registerCommand(id+".statusBar.snapshot",()=>operation.snapshot()));
   return operation;
 }
