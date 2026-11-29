@@ -8,7 +8,7 @@ export function register(context:vscode.ExtensionContext):void {
   const left=vscode.window.createStatusBarItem(id+".statusBar.workspace",vscode.StatusBarAlignment.Left,50);
   const right=vscode.window.createStatusBarItem(id+".statusBar.editor",vscode.StatusBarAlignment.Right,50);
   left.name="[[ extension_id ]]: Workspace";right.name="[[ extension_id ]]: Editor";
-  left.command={command:id+".statusBar.inspect",title:"Inspect workspace",arguments:["workspace"]};
+  left.command=id+".statusBar.launcher";
   right.command={command:id+".statusBar.inspect",title:"Inspect editor",arguments:["editor"]};
   registerActions(context);
   function refresh():void {renderWorkspace(left);renderEditor(right);left.show();if(vscode.window.activeTextEditor)right.show();else right.hide();}
