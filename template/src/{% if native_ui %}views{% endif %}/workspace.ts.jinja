@@ -49,7 +49,9 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Tree
       result = [{label:"Ready",parent:node}];
     }
     this.children.set(node,result);
-    return result.filter(child=>child.directory||child.label.toLowerCase().includes(this.filter));(node: Node): vscode.TreeItem {
+    return result.filter(child=>child.directory||child.label.toLowerCase().includes(this.filter));
+  }
+  getTreeItem(node: Node): vscode.TreeItem {
     const item = new vscode.TreeItem(node.label,node.directory?vscode.TreeItemCollapsibleState.Collapsed:vscode.TreeItemCollapsibleState.None);
     item.contextValue="example";
     if(node.uri&&!node.directory) item.checkboxState=this.checked.has(node)?vscode.TreeItemCheckboxState.Checked:vscode.TreeItemCheckboxState.Unchecked;
