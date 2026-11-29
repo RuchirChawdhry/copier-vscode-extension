@@ -1,0 +1,42 @@
+import * as vscode from "vscode";
+
+export type Node = { label: string; parent?: Node; uri?: vscode.Uri; directory?: boolean };
+
+export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Disposable {
+  private readonly changes = new vscode.EventEmitter<Node | undefined>();
+  readonly onDidChangeTreeData = this.changes.event;
+  readonly roots: Node[] = [{label:"Workspace",directory:true},{label:"Commands",directory:true},{label:"Diagnostics",directory:true}];
+  private readonly children = new Map<Node,Node[]>();
+
+  refresh(node?: Node): void {
+    if (node) this.children.delete(node); else this.children.clear();
+    this.changes.fire(node);
+  }
+  getParent(node: Node): Node | undefined { return node.parent; }
+  async getChildren(node?: Node): Promise<Node[]> {
+    if (!node) return this.roots;
+    const cached = this.children.get(node);
+    if (cached) return cached;
+    let result: Node[] = [];
+    if (node.uri && node.directory) {
+      const entries = await vscode.workspace.fs.readDirectory(node.uri);
+      result = entries.filter(([name])=>![".git","node_modules"].includes(name)).sort(([a],[b])=>a.localeCompare(b)).map(([label,type])=>({label,parent:node,uri:vscode.Uri.joinPath(node.uri!,label),directory:!!(type & vscode.FileType.Directory)}));
+    } else if (node === this.roots[0]) {
+      result = (vscode.workspace.workspaceFolders??[]).map(folder=>({label:folder.name,parent:node,uri:folder.uri,directory:true}));
+    } else if (node === this.roots[1]) {
+      result = [{label:"Select item",parent:node}];
+    } else if (node === this.roots[2]) {
+      result = [{label:"Ready",parent:node}];
+    }
+    this.children.set(node,result);
+    return result;
+  }
+  getTreeItem(node: Node): vscode.TreeItem {
+    const item = new vscode.TreeItem(node.label,node.directory?vscode.TreeItemCollapsibleState.Collapsed:vscode.TreeItemCollapsibleState.None);
+    item.contextValue="example";
+    item.resourceUri=node.uri;
+    if(node.uri&&!node.directory) item.command={command:"vscode.open",title:"Open resource",arguments:[node.uri]};
+    return item;
+  }
+  dispose(): void { this.changes.dispose(); }
+}

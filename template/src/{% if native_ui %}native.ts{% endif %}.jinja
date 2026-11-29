@@ -1,13 +1,11 @@
 import * as vscode from "vscode";
 import { id } from "./core";
+import { WorkspaceTree, type Node } from "./views/workspace";
 export function register(context:vscode.ExtensionContext):void {
-  const changes = new vscode.EventEmitter<void>();
-  const provider:vscode.TreeDataProvider<string> = {
-    onDidChangeTreeData:changes.event,
-    getChildren:()=>["Workspace","Commands","Diagnostics"],
-    getTreeItem:(label)=>{const item=new vscode.TreeItem(label);item.iconPath=new vscode.ThemeIcon("symbol-misc");item.contextValue="example";item.command={command:id+".select",title:"Select",arguments:[label]};return item;}
-  };
-  const status=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
-  status.text="$(check) "+id;status.command=id+".select";status.show();
-  context.subscriptions.push(changes,status,vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true}),vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true}),vscode.commands.registerCommand(id+".refresh",()=>changes.fire()),vscode.commands.registerCommand(id+".select",async(label?:string)=>{const picked=label??await vscode.window.showQuickPick(["Workspace","Commands","Diagnostics"]);if(picked) void vscode.window.showInformationMessage(picked);}));
+ const provider=new WorkspaceTree();
+ const tree=vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true});
+ const info=vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true});
+ const status=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
+ status.text="$(check) "+id;status.command=id+".select";status.show();
+ context.subscriptions.push(provider,tree,info,status,vscode.workspace.onDidChangeWorkspaceFolders(()=>provider.refresh()),vscode.commands.registerCommand(id+".refresh",(node?:Node)=>provider.refresh(node)),vscode.commands.registerCommand(id+".select",async(label?:string|Node)=>{const picked=typeof label==="object"?label.label:label??await vscode.window.showQuickPick(["Workspace","Commands","Diagnostics"]);if(picked)void vscode.window.showInformationMessage(picked);}));
 }
