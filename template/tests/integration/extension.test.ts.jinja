@@ -27,7 +27,7 @@ export async function run():Promise<void>{
  {% endif %}
  if(process.env.SCREENSHOT_DIR&&process.platform==="win32"){
  const dir=process.env.SCREENSHOT_DIR;mkdirSync(dir,{recursive:true});
- const capture=async(name:string)=>{await new Promise(r=>setTimeout(r,1200));await exec("powershell.exe",["-NoProfile","-File",resolve("scripts/capture.ps1"),"-Path",resolve(dir,name+".png")]);};
+ const capture=async(name:string)=>{await new Promise(r=>setTimeout(r,1200));await exec("powershell.exe",["-NoProfile","-File",resolve(extension.extensionPath,"scripts/capture.ps1"),"-Path",resolve(dir,name+".png")]);};
  await vscode.commands.executeCommand("workbench.action.closeAllEditors");
  await capture("01-overview");
  {% if native_ui %}await vscode.commands.executeCommand("workbench.view.extension.[[ extension_id ]].activity");await capture("02-activity-bar");{% endif %}
