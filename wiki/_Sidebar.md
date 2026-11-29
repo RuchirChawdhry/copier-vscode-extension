@@ -1,0 +1,2 @@
+- [Home](Home)
+- [Capability recipes](Capability-recipes)

@@ -1,0 +1,8 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Copier VS Code Extension",
+  "codeRepository": "https://github.com/RuchirChawdhry/copier-vscode-extension",
+  "programmingLanguage": "TypeScript",
+  "version": "0.1.0"
+}

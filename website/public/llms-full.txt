@@ -1,0 +1,43 @@
+# Copier VS Code Extension
+
+Generate desktop VS Code extensions using TypeScript, pnpm, esbuild and optional Svelte.
+
+## Generate
+
+```sh
+uvx copier copy --vcs-ref=main gh:RuchirChawdhry/copier-vscode-extension my-extension
+cd my-extension
+task setup
+task build
+task package
+```
+
+Open the project in VS Code and press F5 to launch the Extension Development Host.
+
+Presets: minimal, native, visual, developer, full. Override individual capabilities with Copier answers.
+
+Run `task doctor:json` for environment diagnostics and `task capabilities` for the manifest inventory.
+Run `task test:all` for unit and extension-host tests.
+
+The first dependency installation creates the project lockfile. Commit it before subsequent frozen installs.
+Use the full showcase as a reference, not as a requirement for minimal projects.
+
+Release status: v0.1.0 candidate. Check Actions for validation evidence.
+
+# Capability recipes
+
+| Capability | Module | Try it |
+| --- | --- | --- |
+| Native views | native.ts | Open the extension activity bar |
+| Commands | interactions.ts | Run Enter value from Command Palette |
+| Dashboard | dashboard.ts | Run Open dashboard |
+| Custom editors | editors.ts | Open example.example.json with Visual JSON |
+| Workspace | watcher.ts | Run Show file index |
+| Language | language.ts | Open demo.recipe.md |
+| Terminal | terminal.ts | Run a shell command, then Copy last shell execution |
+| Taskfile | tasks.ts | Run Tasks: Run Task |
+| Notebook | notebooks.ts | Open example.shellnb and run a cell |
+| Testing | testing.ts | Open Testing and run example tests |
+| Virtual FS | filesystem.ts | Run Open virtual file |
+ 
+Modules exist only when enabled. Use the VS Code manifest as the source of truth for contributions.

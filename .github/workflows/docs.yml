@@ -1,0 +1,23 @@
+name: Documentation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pages:
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/pages-astro.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      site-path: website
+      node-version: '24'
+      package-manager: npm
+      rss: true
+      publish: true
+  wiki:
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/wiki-publish.yml@3e6633404741df0594ec40db4941b874b196d9a2
+    permissions:
+      contents: write
+    secrets: inherit

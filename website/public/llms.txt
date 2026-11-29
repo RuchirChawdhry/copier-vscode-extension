@@ -1,0 +1,4 @@
+# Copier VS Code Extension
+
+- [Getting started](https://ruchirchawdhry.github.io/copier-vscode-extension/)
+- [Capability recipes](https://ruchirchawdhry.github.io/copier-vscode-extension/recipes/)
