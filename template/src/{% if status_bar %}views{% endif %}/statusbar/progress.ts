@@ -15,7 +15,10 @@ export class StatusOperation implements vscode.Disposable {
   }
   render(state:State,percent=0):void{
     this.state=state;
-    this.item.text=state==="working"?"$(loading~spin) Processing "+percent+"%":"$(check) Ready";
+    const labels:Record<State,string>={ready:"$(check) Ready",working:"$(loading~spin) Processing "+percent+"%",success:"$(check) Completed",warning:"$(warning) Attention required",error:"$(error) Operation failed",inactive:"$(circle-slash) Inactive"};
+    this.item.text=labels[state];
+    this.item.backgroundColor=state==="warning"?new vscode.ThemeColor("statusBarItem.warningBackground"):state==="error"?new vscode.ThemeColor("statusBarItem.errorBackground"):undefined;
+    this.item.color=state==="inactive"?new vscode.ThemeColor("descriptionForeground"):undefined;
     this.item.tooltip=state;
     this.item.command=id+".statusBar."+(state==="working"?"cancel":"start");
     this.item.accessibilityInformation={label:state,role:"button"};
@@ -44,6 +47,8 @@ export function registerOperation(context:vscode.ExtensionContext):StatusOperati
   const operation=new StatusOperation();
   context.subscriptions.push(operation,
     vscode.commands.registerCommand(id+".statusBar.start",()=>operation.start()),
-    vscode.commands.registerCommand(id+".statusBar.cancel",()=>operation.cancel()));
+    vscode.commands.registerCommand(id+".statusBar.cancel",()=>operation.cancel()),
+    vscode.commands.registerCommand(id+".statusBar.state",async(state?:State)=>{const values:State[]=["ready","success","warning","error","inactive"];const selected=state??await vscode.window.showQuickPick(values,{title:"Status bar state"});if(selected&&values.includes(selected)){operation.cancel();operation.render(selected);return operation.snapshot();}}),
+    vscode.commands.registerCommand(id+".statusBar.snapshot",()=>operation.snapshot()));
   return operation;
 }
