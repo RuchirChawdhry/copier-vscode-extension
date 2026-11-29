@@ -10,6 +10,7 @@ jobs:
   capture:
     uses: RuchirChawdhry/ci-workflows/.github/workflows/vscode-extension-ci.yml@8e59ce7097a3e12ee853f81047d72889e9b325ad
     with:
+      # The shared workflow installs Microsoft WinApp CLI v0.8.0.
       runner: windows-latest
       preset: full
       render-template: true
