@@ -72,6 +72,11 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].progress","title":"[[ extension_id ]]: Show cancellable progress"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].windowProgress","title":"[[ extension_id ]]: Show window progress"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].viewProgress","title":"[[ extension_id ]]: Show tree progress"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].navigate","title":"[[ extension_id ]]: Navigate to resource"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].tabs","title":"[[ extension_id ]]: Inspect open tabs"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].revealResource","title":"[[ extension_id ]]: Reveal active resource"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].copyResource","title":"[[ extension_id ]]: Copy active resource URI"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].openExternal","title":"[[ extension_id ]]: Open VS Code API reference"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}

@@ -1,0 +1,32 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export async function navigate(uri:vscode.Uri,line=0,column=0):Promise<vscode.TextEditor>{
+  const document=await vscode.workspace.openTextDocument(uri);
+  const editor=await vscode.window.showTextDocument(document);
+  const position=document.validatePosition(new vscode.Position(Math.max(0,line),Math.max(0,column)));
+  editor.selection=new vscode.Selection(position,position);
+  editor.revealRange(new vscode.Range(position,position),vscode.TextEditorRevealType.InCenter);
+  return editor;
+}
+
+export function registerEditor(context:vscode.ExtensionContext):void{
+  const log=vscode.window.createOutputChannel(id+" Editor",{log:true});
+  context.subscriptions.push(log,
+    vscode.window.onDidChangeActiveTextEditor(editor=>log.info("Active editor",editor?.document.uri.toString())),
+    vscode.window.onDidChangeTextEditorSelection(event=>log.info("Selections",event.selections.length)),
+    vscode.commands.registerCommand(id+".navigate",async(uri?:vscode.Uri,line?:number,column?:number)=>{
+      const target=uri??vscode.window.activeTextEditor?.document.uri;
+      if(!target)return;
+      const editor=await navigate(target,line??0,column??0);
+      return {uri:target.toString(),line:editor.selection.active.line,column:editor.selection.active.character};
+    }),
+    vscode.commands.registerCommand(id+".tabs",()=>{
+      const tabs=vscode.window.tabGroups.all.flatMap(group=>group.tabs.map(tab=>({label:tab.label,active:tab.isActive,dirty:tab.isDirty,pinned:tab.isPinned})));
+      log.info("Open tabs",tabs);log.show(true);return tabs;
+    }),
+    vscode.commands.registerCommand(id+".revealResource",async()=>{const uri=vscode.window.activeTextEditor?.document.uri;if(uri)await vscode.commands.executeCommand("revealInExplorer",uri);}),
+    vscode.commands.registerCommand(id+".copyResource",async()=>{const uri=vscode.window.activeTextEditor?.document.uri;if(uri)await vscode.env.clipboard.writeText(uri.toString());}),
+    vscode.commands.registerCommand(id+".openExternal",()=>vscode.env.openExternal(vscode.Uri.parse("https://code.visualstudio.com/api")))
+  );
+}
