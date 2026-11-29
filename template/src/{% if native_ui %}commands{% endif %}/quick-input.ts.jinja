@@ -1,0 +1,27 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+const items:vscode.QuickPickItem[]=[
+  {label:"Resources",kind:vscode.QuickPickItemKind.Separator},
+  {label:"Workspace",description:"Current folders",detail:"Inspect workspace resources",iconPath:new vscode.ThemeIcon("folder"),buttons:[{iconPath:new vscode.ThemeIcon("info"),tooltip:"Inspect item"}]},
+  {label:"Commands",description:"Native commands",iconPath:new vscode.ThemeIcon("terminal")},
+  {label:"Diagnostics",description:"Editor diagnostics",iconPath:new vscode.ThemeIcon("warning")}
+];
+
+export function pickMultiple():Promise<readonly string[]|undefined>{
+  return new Promise(resolve=>{
+    const picker=vscode.window.createQuickPick();
+    picker.title="Select resources";picker.placeholder="Choose one or more resources";
+    picker.items=items;picker.canSelectMany=true;
+    picker.buttons=[{iconPath:new vscode.ThemeIcon("refresh"),tooltip:"Refresh items"}];
+    picker.onDidTriggerButton(()=>{picker.items=items;});
+    picker.onDidTriggerItemButton(e=>void vscode.window.showInformationMessage(e.item.label));
+    picker.onDidAccept(()=>{resolve(picker.selectedItems.map(item=>item.label));picker.hide();});
+    picker.onDidHide(()=>{resolve(undefined);picker.dispose();});
+    picker.show();
+  });
+}
+
+export function registerQuickInput(context:vscode.ExtensionContext):void{
+  context.subscriptions.push(vscode.commands.registerCommand(id+".pickMultiple",pickMultiple));
+}

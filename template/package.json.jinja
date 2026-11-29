@@ -56,6 +56,7 @@
 , {"command":"[[ extension_id ]].context.toggle","title":"Toggle Context Menu Examples","category":[[ project_name | tojson ]]}
 {% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].revealTree","title":"[[ extension_id ]]: Reveal workspace tree"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].pickMultiple","title":"[[ extension_id ]]: Select multiple resources"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
