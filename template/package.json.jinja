@@ -12,7 +12,8 @@
     "dev": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
-    "test": "vitest run"{# scripts #}
+    "test": "vitest run", "doctor":"node scripts/doctor.mjs", "capabilities":"node scripts/capabilities.mjs", "fix":"eslint src tests --fix && prettier --write src tests"
+{# scripts #}
   },
   "packageManager": "pnpm@10.11.0",
   "devDependencies": {

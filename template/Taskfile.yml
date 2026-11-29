@@ -1,0 +1,27 @@
+version: '3'
+tasks:
+  setup:
+    cmds:
+      - pnpm install
+  dev:
+    cmds: [pnpm dev]
+  build:
+    cmds: [pnpm build]
+  typecheck:
+    cmds: [pnpm typecheck]
+  lint:
+    cmds: [pnpm lint]
+  fix:
+    cmds: [pnpm fix]
+  test:
+    cmds: [pnpm test]
+  doctor:
+    cmds: [pnpm doctor]
+  doctor:json:
+    silent: true
+    cmds: [node scripts/doctor.mjs --json]
+  capabilities:
+    silent: true
+    cmds: [node scripts/capabilities.mjs]
+  clean:
+    cmds: [node -e "require('node:fs').rmSync('dist',{recursive:true,force:true})"]
