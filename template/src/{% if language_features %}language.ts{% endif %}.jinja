@@ -1,0 +1,14 @@
+import * as vscode from "vscode";
+import { id } from "./core";
+const selector:vscode.DocumentSelector={language:"markdown",pattern:"**/*.recipe.md"};
+function headings(doc:vscode.TextDocument):vscode.DocumentSymbol[]{
+ const results:vscode.DocumentSymbol[]=[];
+ for(let i=0;i<doc.lineCount;i++){const line=doc.lineAt(i);const match=/^#+\s+(.+)$/.exec(line.text);if(match?.[1])results.push(new vscode.DocumentSymbol(match[1],"",vscode.SymbolKind.String,line.range,line.range));}
+ return results;
+}
+export function register(context:vscode.ExtensionContext):void {
+ const diagnostics=vscode.languages.createDiagnosticCollection(id);
+ const update=(doc:vscode.TextDocument)=>{if(!vscode.languages.match(selector,doc))return;const result:vscode.Diagnostic[]=[];for(let i=0;i<doc.lineCount;i++){const line=doc.lineAt(i);if(line.text.startsWith("TODO"))result.push(new vscode.Diagnostic(line.range,"Incomplete recipe",vscode.DiagnosticSeverity.Information));}diagnostics.set(doc.uri,result);};
+ vscode.workspace.textDocuments.forEach(update);
+ context.subscriptions.push(diagnostics,vscode.workspace.onDidOpenTextDocument(update),vscode.workspace.onDidChangeTextDocument(e=>update(e.document)),vscode.workspace.onDidCloseTextDocument(d=>diagnostics.delete(d.uri)),vscode.languages.registerDocumentSymbolProvider(selector,{provideDocumentSymbols:headings}),vscode.languages.registerCodeLensProvider(selector,{provideCodeLenses:doc=>headings(doc).map(s=>new vscode.CodeLens(s.range,{title:"Say hello",command:id+".hello"}))}),vscode.languages.registerCompletionItemProvider(selector,{provideCompletionItems:()=>["## Setup","## Build","## Test"].map(label=>new vscode.CompletionItem(label,vscode.CompletionItemKind.Text))}),vscode.languages.registerHoverProvider(selector,{provideHover:()=>new vscode.Hover("Example recipe document")}));
+}

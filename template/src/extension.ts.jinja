@@ -5,6 +5,7 @@ import { id, initialize } from "./core";
 {% if webview %}import { register as dashboard } from "./dashboard";{% endif %}
 {% if custom_editor %}import { register as editors } from "./editors";{% endif %}
 {% if file_watcher %}import { register as watcher } from "./watcher";{% endif %}
+{% if language_features %}import { register as language } from "./language";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -17,6 +18,7 @@ export function activate(context: vscode.ExtensionContext): void {
 {% if webview %}  dashboard(context);{% endif %}
 {% if custom_editor %}  editors(context);{% endif %}
 {% if file_watcher %}  watcher(context);{% endif %}
+{% if language_features %}  language(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }
