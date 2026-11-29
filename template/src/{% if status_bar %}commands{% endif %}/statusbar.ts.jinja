@@ -1,0 +1,13 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export function registerActions(context:vscode.ExtensionContext):void {
+  context.subscriptions.push(
+    vscode.commands.registerCommand(id+".statusBar.inspect",async(scope:"workspace"|"editor"="workspace")=>{
+      const value=scope==="workspace"?{scope,folders:vscode.workspace.workspaceFolders?.map(folder=>folder.uri.toString())??[]}:{scope,uri:vscode.window.activeTextEditor?.document.uri.toString()};
+      void vscode.window.showInformationMessage(JSON.stringify(value));
+      return value;
+    }),
+    vscode.commands.registerCommand(id+".statusBar.settings",()=>vscode.commands.executeCommand("workbench.action.openSettings",id+".statusBar"))
+  );
+}
