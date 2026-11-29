@@ -1,4 +1,13 @@
 import * as vscode from "vscode";
+import { id } from "../../core";
+import { renderWorkspace } from "./workspace";
+import { renderEditor } from "./editor";
+
 export function register(context:vscode.ExtensionContext):void {
-  {% if not native_ui %}const item=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);item.text="Ready";item.show();context.subscriptions.push(item);{% else %}void context;{% endif %}
+  const left=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,50);
+  const right=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right,50);
+  {% if native_ui %}left.command=id+".select";right.command=id+".prompt";{% else %}left.command=id+".hello";right.command=id+".hello";{% endif %}
+  function refresh():void {renderWorkspace(left);renderEditor(right);left.show();right.show();}
+  context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
+  refresh();
 }
