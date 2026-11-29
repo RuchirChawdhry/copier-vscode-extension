@@ -29,5 +29,6 @@ export function register(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.text", async () => { const editor = vscode.window.activeTextEditor; const text = editor ? editor.document.getText(editor.selection) : ""; await vscode.env.clipboard.writeText(text); return text; }));
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.line", (arg: unknown) => inspect(arg, vscode.window.activeTextEditor?.selection.active.line)));
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.tab", (uri: unknown) => inspect(uri)));
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.webview", (arg: unknown) => inspect(arg)));
   context.subscriptions.push(report, vscode.commands.registerCommand(id + ".context.inspect", inspect));
 }

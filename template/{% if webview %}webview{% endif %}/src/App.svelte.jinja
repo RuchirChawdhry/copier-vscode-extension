@@ -5,7 +5,7 @@
  function ping(){ count++; vscode.setState({count}); vscode.postMessage({type:"ping"}); }
  $effect(()=>{const listener=e=>{if(e.data?.type==="pong")status="Connected";};window.addEventListener("message",listener);return()=>window.removeEventListener("message",listener);});
 </script>
-<main><h1>Project dashboard</h1><p>{status}</p><section><h2>Requests</h2><strong>{count}</strong></section><button onclick={ping}>Ping extension host</button></main>
+<main {% if context_menus %}data-vscode-context={'{"webviewSection":"dashboard"}'}{% endif %}><h1>Project dashboard</h1><p>{status}</p><section {% if context_menus %}data-vscode-context={'{"webviewSection":"requests"}'}{% endif %}><h2>Requests</h2><strong>{count}</strong></section><button onclick={ping}>Ping extension host</button></main>
 <style>
  main{font-family:var(--vscode-font-family);color:var(--vscode-foreground);padding:1.5rem;max-width:40rem}
  section{border:1px solid var(--vscode-panel-border);padding:1rem;margin-block:1rem}

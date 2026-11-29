@@ -51,6 +51,7 @@
 , {"command":"[[ extension_id ]].context.line","title":"Inspect Line","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.tab","title":"Inspect Editor Tab","category":[[ project_name | tojson ]]}
 
+, {"command":"[[ extension_id ]].context.webview","title":"Inspect Webview Section","category":[[ project_name | tojson ]]}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
@@ -65,6 +66,7 @@
 {% if context_menus %}, "editor/lineNumber/context":[{"command":"[[ extension_id ]].context.line","group":"9_context@1"}]{% endif %}
 {% if context_menus and terminal %}, "terminal/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}], "terminal/title/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
 {% if context_menus and native_ui %}, "view/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"view == [[ extension_id ]].tree || view == [[ extension_id ]].info"},{"command":"[[ extension_id ]].context.inspect","group":"inline@1","when":"view == [[ extension_id ]].tree && viewItem == example"}]{% endif %}
+{% if context_menus and webview %}, "webview/context":[{"command":"[[ extension_id ]].context.webview","group":"9_context@1","when":"webviewId == [[ extension_id ]].dashboard && webviewSection == dashboard"},{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"webviewId == [[ extension_id ]].dashboard && webviewSection == requests"}]{% endif %}
 {# context menus #}
 }{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
