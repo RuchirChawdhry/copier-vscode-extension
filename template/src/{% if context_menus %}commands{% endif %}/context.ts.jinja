@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { id } from "../core";
 
 export function describe(value: unknown): unknown {
-  if (vscode.Uri.isUri(value)) return { uri: value.toString(), scheme: value.scheme };
+  if (value instanceof vscode.Uri) return { uri: value.toString(), scheme: value.scheme };
   if (Array.isArray(value)) return value.map(describe);
   if (value === null || typeof value !== "object") return value ?? null;
   const fields = Object.entries(value).filter(([key, entry]) =>
