@@ -1,0 +1,12 @@
+[
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# Shell example"
+  },
+  {
+    "kind": 2,
+    "language": "powershell",
+    "value": "Write-Output '[{\"name\":\"example\",\"ok\":true}]'"
+  }
+]

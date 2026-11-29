@@ -1,0 +1,27 @@
+import * as vscode from "vscode";
+import { spawn } from "node:child_process";
+import { id } from "./core";
+type Cell = {kind:number;language:string;value:string};
+export function register(context:vscode.ExtensionContext):void {
+ const type=id+".notebook";
+ const serializer:vscode.NotebookSerializer={
+ deserializeNotebook(bytes){const data:Cell[]=bytes.length?JSON.parse(Buffer.from(bytes).toString("utf8")):[];return new vscode.NotebookData(data.map(c=>new vscode.NotebookCellData(c.kind,c.value,c.language)));},
+ serializeNotebook(data){return Buffer.from(JSON.stringify(data.cells.map(c=>({kind:c.kind,language:c.languageId,value:c.value})),null,2));}
+ };
+ const controller=vscode.notebooks.createNotebookController(id+".shell",type,"Shell");
+ controller.supportedLanguages=["shellscript","powershell"];
+ controller.supportsExecutionOrder=true;
+ let order=0;
+ controller.executeHandler=async(cells)=>{for(const cell of cells){const run=controller.createNotebookCellExecution(cell);run.executionOrder=++order;run.start(Date.now());
+ if(!vscode.workspace.isTrusted){await run.replaceOutput([new vscode.NotebookCellOutput([vscode.NotebookCellOutputItem.error(new Error("Workspace is not trusted"))])]);run.end(false,Date.now());continue;}
+ const ps=cell.document.languageId==="powershell";const child=spawn(ps?"pwsh":process.platform==="win32"?"cmd.exe":"sh",ps?["-NoProfile","-Command",cell.document.getText()]:process.platform==="win32"?["/d","/s","/c",cell.document.getText()]:["-c",cell.document.getText()],{cwd:vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,windowsHide:true});
+ const cancel=run.token.onCancellationRequested(()=>child.kill());
+ let output="";const append=(chunk:Buffer)=>{output=(output+chunk.toString()).slice(-200000);};child.stdout.on("data",append);child.stderr.on("data",append);
+ const code=await new Promise<number|null>(resolve=>{child.once("error",e=>{output+=e.message;resolve(null);});child.once("close",resolve);});
+ cancel.dispose();
+ const items=[vscode.NotebookCellOutputItem.text(output)];
+ try{items.push(vscode.NotebookCellOutputItem.json(JSON.parse(output),"application/vnd.example.result+json"));}catch{/* Text output is valid. */}
+ await run.replaceOutput([new vscode.NotebookCellOutput(items)]);run.end(code===0,Date.now());
+ }};
+ context.subscriptions.push(controller,vscode.workspace.registerNotebookSerializer(type,serializer,{transientOutputs:true}));
+}

@@ -44,6 +44,8 @@
 {% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]}]}]{% endif %}
 {% if custom_editor %}, "customEditors": [{"viewType":"[[ extension_id ]].json","displayName":"Visual JSON","selector":[{"filenamePattern":"*.example.json"}],"priority":"option"},{"viewType":"[[ extension_id ]].binary","displayName":"Hex Viewer","selector":[{"filenamePattern":"*.bin"}],"priority":"option"}]{% endif %}
 {% if task_provider %}, "taskDefinitions": [{"type":"go-task","required":["task"],"properties":{"task":{"type":"string","description":"Taskfile task name"}}}]{% endif %}
+{% if notebook %}, "notebooks": [{"type":"[[ extension_id ]].notebook","displayName":"Shell notebook","selector":[{"filenamePattern":"*.shellnb"}]}]{% endif %}
+{% if notebook %}, "notebookRenderer": [{"id":"[[ extension_id ]].renderer","displayName":"JSON renderer","mimeTypes":["application/vnd.example.result+json"],"entrypoint":"resources/renderer.js"}]{% endif %}
 {# contributions #}
   }
 }

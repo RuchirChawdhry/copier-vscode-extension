@@ -8,6 +8,7 @@ import { id, initialize } from "./core";
 {% if language_features %}import { register as language } from "./language";{% endif %}
 {% if terminal %}import { register as terminal } from "./terminal";{% endif %}
 {% if task_provider %}import { register as tasks } from "./tasks";{% endif %}
+{% if notebook %}import { register as notebooks } from "./notebooks";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -23,6 +24,7 @@ export function activate(context: vscode.ExtensionContext): void {
 {% if language_features %}  language(context);{% endif %}
 {% if terminal %}  terminal(context);{% endif %}
 {% if task_provider %}  tasks(context);{% endif %}
+{% if notebook %}  notebooks(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }
