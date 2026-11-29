@@ -13,6 +13,13 @@ export function describe(value: unknown): unknown {
 }
 
 export function register(context: vscode.ExtensionContext): void {
+  let enabled = true;
+  void vscode.commands.executeCommand("setContext", id + ".contextActions", enabled);
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.toggle", async () => {
+    enabled = !enabled;
+    await vscode.commands.executeCommand("setContext", id + ".contextActions", enabled);
+    return enabled;
+  }));
   const report = vscode.window.createOutputChannel(id + " Context");
   const inspect = (...args: unknown[]) => {
     const result = args.map(describe);
@@ -29,7 +36,7 @@ export function register(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.text", async () => { const editor = vscode.window.activeTextEditor; const text = editor ? editor.document.getText(editor.selection) : ""; await vscode.env.clipboard.writeText(text); return text; }));
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.line", (arg: unknown) => inspect(arg, vscode.window.activeTextEditor?.selection.active.line)));
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.tab", (uri: unknown) => inspect(uri)));
-  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.webview", (arg: unknown) => inspect(arg)));
+  {% if webview %}context.subscriptions.push(vscode.commands.registerCommand(id + ".context.webview", (arg: unknown) => inspect(arg)));{% endif %}
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.workspace", () => inspect(vscode.workspace.workspaceFolders?.map(folder => folder.uri))));
   context.subscriptions.push(report, vscode.commands.registerCommand(id + ".context.inspect", inspect));
 }

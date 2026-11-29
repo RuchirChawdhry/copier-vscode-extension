@@ -40,19 +40,21 @@
 {% if file_watcher %}, {"command":"[[ extension_id ]].index","title":"[[ extension_id ]]: Show file index"}{% endif %}
 {% if terminal %}, {"command":"[[ extension_id ]].capture","title":"[[ extension_id ]]: Copy last shell execution"},{"command":"[[ extension_id ]].demoTerminal","title":"[[ extension_id ]]: Open demo terminal"}{% endif %}
 {% if virtual_filesystem %}, {"command":"[[ extension_id ]].report","title":"[[ extension_id ]]: Open virtual report"},{"command":"[[ extension_id ]].virtual","title":"[[ extension_id ]]: Open virtual file"}{% endif %}
-, {"command":"[[ extension_id ]].context.inspect","title":"Inspect Context","icon":"$(info)","category":[[ project_name | tojson ]]}
+{% if context_menus %}, {"command":"[[ extension_id ]].context.inspect","title":"Inspect Context","icon":"$(info)","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.resource","title":"Inspect Resource","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.copyUri","title":"Copy Resource URI","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.selection","title":"Inspect Resource Selection","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.folder","title":"Inspect Folder","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.json","title":"Inspect JSON File","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.editor","title":"Inspect Editor","category":[[ project_name | tojson ]]}
-, {"command":"[[ extension_id ]].context.text","title":"Copy Selected Text","category":[[ project_name | tojson ]]}
+, {"command":"[[ extension_id ]].context.text","title":"Copy Selected Text","category":[[ project_name | tojson ]],"enablement":"editorHasSelection"}
 , {"command":"[[ extension_id ]].context.line","title":"Inspect Line","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.tab","title":"Inspect Editor Tab","category":[[ project_name | tojson ]]}
 
-, {"command":"[[ extension_id ]].context.webview","title":"Inspect Webview Section","category":[[ project_name | tojson ]]}
-, {"command":"[[ extension_id ]].context.workspace","title":"Inspect Workspace","category":[[ project_name | tojson ]]}
+{% if webview %}, {"command":"[[ extension_id ]].context.webview","title":"Inspect Webview Section","category":[[ project_name | tojson ]]}{% endif %}
+, {"command":"[[ extension_id ]].context.workspace","title":"Inspect Workspace","category":[[ project_name | tojson ]],"enablement":"isWorkspaceTrusted && workbenchState != empty"}
+, {"command":"[[ extension_id ]].context.toggle","title":"Toggle Context Menu Examples","category":[[ project_name | tojson ]]}
+{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
@@ -60,8 +62,8 @@
 {% if native_ui or context_menus %}, "menus": {
 {% if native_ui %}"editor/title":[{"command":"[[ extension_id ]].prompt","group":"navigation"}],
 "view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree","group":"navigation"}]{% if context_menus %},{% endif %}{% endif %}
-{% if context_menus %}"commandPalette":[{"command":"[[ extension_id ]].context.inspect","when":"false"}]{% endif %}
-{% if context_menus %}, "explorer/context":[{"submenu":"[[ extension_id ]].context.resources","group":"9_context@1"}],
+{% if context_menus %}"commandPalette":[{"command":"[[ extension_id ]].context.inspect","when":"false"},{"command":"[[ extension_id ]].context.resource","when":"false"},{"command":"[[ extension_id ]].context.copyUri","when":"false"},{"command":"[[ extension_id ]].context.selection","when":"false"},{"command":"[[ extension_id ]].context.folder","when":"false"},{"command":"[[ extension_id ]].context.json","when":"false"},{"command":"[[ extension_id ]].context.editor","when":"false"},{"command":"[[ extension_id ]].context.text","when":"false"},{"command":"[[ extension_id ]].context.line","when":"false"},{"command":"[[ extension_id ]].context.tab","when":"false"},{"command":"[[ extension_id ]].context.workspace","when":"false"}{% if webview %},{"command":"[[ extension_id ]].context.webview","when":"false"}{% endif %}]{% endif %}
+{% if context_menus %}, "explorer/context":[{"submenu":"[[ extension_id ]].context.resources","group":"9_context@1","when":"[[ extension_id ]].contextActions"}],
 "[[ extension_id ]].context.resources":[{"command":"[[ extension_id ]].context.resource","alt":"[[ extension_id ]].context.copyUri","group":"1_inspect@1"},{"command":"[[ extension_id ]].context.selection","when":"listMultiSelection","group":"1_inspect@2"},{"command":"[[ extension_id ]].context.folder","when":"explorerResourceIsFolder","group":"1_inspect@3"},{"command":"[[ extension_id ]].context.json","when":"resourceExtname == .json","group":"1_inspect@4"},{"command":"[[ extension_id ]].context.copyUri","group":"2_copy@1"},{"submenu":"[[ extension_id ]].context.workspace","group":"3_workspace@1"}],
 "[[ extension_id ]].context.workspace":[{"command":"[[ extension_id ]].context.workspace","group":"1_inspect@1"}]{% endif %}
 {% if context_menus %}, "editor/context":[{"command":"[[ extension_id ]].context.editor","group":"9_context@1"},{"command":"[[ extension_id ]].context.text","group":"9_context@2","when":"editorHasSelection"}]{% endif %}
