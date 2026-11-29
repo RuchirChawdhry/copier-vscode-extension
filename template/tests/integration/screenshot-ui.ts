@@ -61,5 +61,13 @@ export async function connect(port: string) {
     await send("Input.dispatchKeyEvent",{type:"rawKeyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
     await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
   }
-  return {bounds,click,hover,escape,close:()=>socket.close()};
+  async function screenPoint(selector:string,offset:{x:number;y:number}):Promise<string>{
+    const b=await bounds(selector);
+    const screen=await evaluate<{x:number;y:number;scale:number}>("({x:window.screenX,y:window.screenY,scale:window.devicePixelRatio})");
+    return Math.round((screen.x+b.x+offset.x)*screen.scale)+","+Math.round((screen.y+b.y+offset.y)*screen.scale);
+  }
+  async function visibleLabels():Promise<string[]>{
+    return evaluate<string[]>("Array.from(document.querySelectorAll('.monaco-menu .action-item,.quick-input-widget .monaco-list-row,.part.sidebar .monaco-list-row')).filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>e.textContent.trim()+' '+(e.getAttribute('aria-label')||'')).slice(0,40)");
+  }
+  return {bounds,click,hover,escape,screenPoint,visibleLabels,close:()=>socket.close()};
 }
