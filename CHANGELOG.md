@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (candidate)
+## 0.2.0
 
 - Optional native context menu examples, including Explorer, editor, terminal, tree, webview, testing, SCM, Timeline, Extensions and debugger surfaces.
 - Context-aware commands, submenus, ordering, alternatives and conditional visibility.
@@ -8,7 +8,8 @@
 - Expanded WinApp screenshot scenarios and capture diagnostics.
 - Context menu recipes for developers and agents.
 
-Release after CI and screenshot validation.
+- VS Code 1.148.0 baseline and reproducible tickets-editor showcase.
+- Release publication gated on verified screenshots and extension-host CI.
 
 ## 0.1.0
 

@@ -1,10 +1,13 @@
 name: Release template
 on:
   push:
-    branches: [main]
-    paths: ['.github/release-version']
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Screenshot publication commit
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -32,6 +35,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify screenshot report
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          if [[ -n "$EXPECTED_SHA" && "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Release revision differs from the screenshot publication commit."
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('screenshots')
+          report = json.loads((root / 'capture-report.json').read_text())
+          assert len(report) == 28 and len({entry['name'] for entry in report}) == 28
+          for entry in report:
+              assert entry['ok'], entry
+              assert (root / (entry['name'] + '.png')).read_bytes()[:8] == bytes.fromhex('89504e470d0a1a0a'), entry
+          PY
       - name: Publish validated release
         env:
           GH_TOKEN: ${{ github.token }}

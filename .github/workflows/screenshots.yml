@@ -7,6 +7,7 @@ on:
       - '.github/workflows/screenshots.yml'
       - 'template/tests/integration/screenshots.ts.jinja'
       - 'template/tests/integration/screenshot-ui.ts'
+      - '.github/release-version'
 permissions:
   contents: read
 concurrency:
@@ -29,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -46,4 +48,14 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m 'docs(screenshots): refresh workbench captures'
             git push origin HEAD:main
+          fi
+      - name: Request release after verified screenshot publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(cat .github/release-version)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+          else
+            gh workflow run release.yml --ref main -f expected_sha="$(git rev-parse HEAD)"
           fi
