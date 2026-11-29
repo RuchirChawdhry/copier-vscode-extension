@@ -94,6 +94,10 @@
 {% if status_bar %}, {"command":"[[ extension_id ]].statusBar.cancel","title":"Cancel status bar operation","category":[[ project_name | tojson ]]}{% endif %}
 {% if status_bar %}, {"command":"[[ extension_id ]].statusBar.state","title":"Show status bar state","category":[[ project_name | tojson ]]}{% endif %}
 {% if status_bar %}, {"command":"[[ extension_id ]].statusBar.snapshot","title":"Inspect status bar operation state","category":[[ project_name | tojson ]]}{% endif %}
+{% if status_bar %}, {"command":"[[ extension_id ]].statusBar.message","title":"Show timed status message","category":[[ project_name | tojson ]]}{% endif %}
+{% if status_bar %}, {"command":"[[ extension_id ]].statusBar.promiseMessage","title":"Show promise-bound status message","category":[[ project_name | tojson ]]}{% endif %}
+{% if status_bar %}, {"command":"[[ extension_id ]].statusBar.persistentMessage","title":"Show disposable status message","category":[[ project_name | tojson ]]}{% endif %}
+{% if status_bar %}, {"command":"[[ extension_id ]].statusBar.clearMessage","title":"Clear status message","category":[[ project_name | tojson ]]}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
