@@ -36,8 +36,9 @@ export async function connect(port: string) {
     if(value.exceptionDetails) throw new Error("DevTools evaluation failed: "+expression);
     return value.result.value;
   }
-  async function bounds(selector: string, text = ""): Promise<Bounds> {
-    const expression = "Array.from(document.querySelectorAll("+JSON.stringify(selector)+")).filter(e=>e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0 && getComputedStyle(e).visibility!=='hidden').find(e=>(e.textContent+' '+(e.getAttribute('aria-label')||'')).includes("+JSON.stringify(text)+"))?.getBoundingClientRect().toJSON()";
+  async function bounds(selector: string, text = "", exact = false): Promise<Bounds> {
+    const match = exact ? "e.textContent.trim()==="+JSON.stringify(text)+" || e.getAttribute('aria-label')==="+JSON.stringify(text) : "(e.textContent+' '+(e.getAttribute('aria-label')||'')).includes("+JSON.stringify(text)+")";
+    const expression = "Array.from(document.querySelectorAll("+JSON.stringify(selector)+")).filter(e=>e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0 && getComputedStyle(e).visibility!=='hidden').find(e=>"+match+")?.getBoundingClientRect().toJSON()";
     for(let i=0;i<30;i++){
       const found=await evaluate<Bounds|undefined>(expression);
       if(found)return found;
@@ -52,8 +53,8 @@ export async function connect(port: string) {
     await send("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button,clickCount:1,modifiers});
     await send("Input.dispatchMouseEvent",{type:"mouseReleased",x,y,button,clickCount:1,modifiers});
   }
-  async function hover(selector:string,text=""):Promise<void>{
-    const b=await bounds(selector,text);
+  async function hover(selector:string,text="",exact=false):Promise<void>{
+    const b=await bounds(selector,text,exact);
     await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:b.x+b.width/2,y:b.y+b.height/2});
   }
   async function escape():Promise<void>{
