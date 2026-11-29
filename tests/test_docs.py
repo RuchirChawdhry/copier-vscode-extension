@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WIKI = "https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/"
-PAGES = {"Home", "Capability-recipes", "Context-menus", "Native-UI"}
+PAGES = {"Home", "Capability-recipes", "Context-menus", "Native-UI", "Status-Bar"}
 
 
 def test_wiki_navigation():
@@ -21,7 +21,7 @@ def test_wiki_navigation():
 def test_website_navigation():
     config = (ROOT / "website/astro.config.mjs").read_text(encoding="utf-8")
     docs = ROOT / "website/src/content/docs"
-    for slug in ("recipes", "context-menus", "native-ui"):
+    for slug in ("recipes", "context-menus", "native-ui", "status-bar"):
         assert (docs / (slug + ".md")).is_file()
         assert 'link:"/' + slug + '/"' in config
     assert WIKI + "Home" in config
