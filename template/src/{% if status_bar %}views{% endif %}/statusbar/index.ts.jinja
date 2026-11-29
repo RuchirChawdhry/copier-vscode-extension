@@ -4,8 +4,9 @@ import { renderWorkspace } from "./workspace";
 import { renderEditor } from "./editor";
 
 export function register(context:vscode.ExtensionContext):void {
-  const left=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,50);
-  const right=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right,50);
+  const left=vscode.window.createStatusBarItem(id+".statusBar.workspace",vscode.StatusBarAlignment.Left,50);
+  const right=vscode.window.createStatusBarItem(id+".statusBar.editor",vscode.StatusBarAlignment.Right,50);
+  left.name="[[ extension_id ]]: Workspace";right.name="[[ extension_id ]]: Editor";
   {% if native_ui %}left.command=id+".select";right.command=id+".prompt";{% else %}left.command=id+".hello";right.command=id+".hello";{% endif %}
   function refresh():void {renderWorkspace(left);renderEditor(right);left.show();right.show();}
   context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
