@@ -11,10 +11,11 @@ project_name:
 extension_id:
   type: str
   default: example-extension
-  validator: "{% if not extension_id | regex_search('^[a-z0-9][a-z0-9-]*$') %}Use lowercase letters, numbers and hyphens.{% endif %}"
+  validator: "{% if not extension_id or extension_id[0] == '-' %}Use lowercase letters, numbers and hyphens.{% else %}{% for char in extension_id %}{% if char not in 'abcdefghijklmnopqrstuvwxyz0123456789-' %}Use lowercase letters, numbers and hyphens.{% endif %}{% endfor %}{% endif %}"
 publisher:
   type: str
   default: local
+  validator: "{% if not publisher %}Publisher is required.{% else %}{% for char in publisher %}{% if char not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-' %}Use letters, numbers and hyphens.{% endif %}{% endfor %}{% endif %}"
 preset:
   type: str
   choices: [minimal, native, visual, developer, full]
