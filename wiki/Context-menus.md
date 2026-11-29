@@ -51,3 +51,9 @@ Run `setContext` to change a custom key. The Toggle Context Menu Examples comman
 Run `task test:all` and `task package`. The integration test executes resource, selection, text, clipboard and toggle commands. Template contract tests check enabled/disabled contributions. The screenshot workflow exercises real UI interactions and captures the VS Code HWND using WinApp. Its loopback-only DevTools connection is test-only; extension runtime code uses stable APIs.
 
 Reference: https://code.visualstudio.com/api/references/contribution-points#contributes.menus
+
+## Related pages
+
+- [Home](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Home)
+- [Capability recipes](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Capability-recipes)
+- [Native UI](https://github.com/RuchirChawdhry/copier-vscode-extension/wiki/Native-UI)

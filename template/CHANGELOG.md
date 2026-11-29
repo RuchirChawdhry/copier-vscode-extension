@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Template documentation navigation fixes.
+
 ## 0.3.0
 
 - Native UI and interaction examples.

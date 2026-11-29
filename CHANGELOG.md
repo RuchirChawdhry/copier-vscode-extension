@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Link the published wiki, repository README and Starlight navigation.
+- Validate documentation links and publish documentation automatically.
+
 ## 0.3.0
 
 - Native hierarchical tree views, checkboxes, drag-and-drop and secondary sidebar.
