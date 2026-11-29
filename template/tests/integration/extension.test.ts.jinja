@@ -1,10 +1,7 @@
 import * as vscode from "vscode";
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { mkdirSync } from "node:fs";
+import { screenshots } from "./screenshots";
 import { resolve } from "node:path";
-const exec=promisify(execFile);
 export async function run():Promise<void>{
  const extension=vscode.extensions.getExtension("[[ publisher ]].[[ extension_id ]]");
  assert.ok(extension,"Extension is installed");
@@ -45,12 +42,5 @@ export async function run():Promise<void>{
  await assert.rejects(Promise.resolve(vscode.workspace.fs.stat(source)));
  await vscode.workspace.fs.delete(target);
  {% endif %}
- if(process.env.SCREENSHOT_DIR&&process.platform==="win32"){
- const dir=process.env.SCREENSHOT_DIR;mkdirSync(dir,{recursive:true});
- const capture=async(name:string)=>{await new Promise(r=>setTimeout(r,1200));await exec("powershell.exe",["-NoProfile","-File",resolve(extension.extensionPath,"scripts/capture.ps1"),"-Path",resolve(dir,name+".png")]);};
- await vscode.commands.executeCommand("workbench.action.closeAllEditors");
- await capture("01-overview");
- {% if native_ui %}await vscode.commands.executeCommand("workbench.view.extension.[[ extension_id ]]-activity");await capture("02-activity-bar");{% endif %}
- {% if webview %}await vscode.commands.executeCommand("[[ extension_id ]].dashboard");await capture("03-dashboard");{% endif %}
- }
+ if(process.env.SCREENSHOT_DIR&&process.platform==="win32") await screenshots(extension.extensionPath,process.env.SCREENSHOT_DIR);
 }
