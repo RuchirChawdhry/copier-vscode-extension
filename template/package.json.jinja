@@ -46,6 +46,10 @@
 , {"command":"[[ extension_id ]].context.selection","title":"Inspect Resource Selection","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.folder","title":"Inspect Folder","category":[[ project_name | tojson ]]}
 , {"command":"[[ extension_id ]].context.json","title":"Inspect JSON File","category":[[ project_name | tojson ]]}
+, {"command":"[[ extension_id ]].context.editor","title":"Inspect Editor","category":[[ project_name | tojson ]]}
+, {"command":"[[ extension_id ]].context.text","title":"Copy Selected Text","category":[[ project_name | tojson ]]}
+, {"command":"[[ extension_id ]].context.line","title":"Inspect Line","category":[[ project_name | tojson ]]}
+, {"command":"[[ extension_id ]].context.tab","title":"Inspect Editor Tab","category":[[ project_name | tojson ]]}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
@@ -55,6 +59,9 @@
 "view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree","group":"navigation"}]{% if context_menus %},{% endif %}{% endif %}
 {% if context_menus %}"commandPalette":[{"command":"[[ extension_id ]].context.inspect","when":"false"}]{% endif %}
 {% if context_menus %}, "explorer/context":[{"command":"[[ extension_id ]].context.resource","group":"9_context@1"},{"command":"[[ extension_id ]].context.copyUri","group":"9_context@2","when":"!explorerResourceIsFolder"},{"command":"[[ extension_id ]].context.selection","group":"9_context@3","when":"listMultiSelection"},{"command":"[[ extension_id ]].context.folder","group":"9_context@4","when":"explorerResourceIsFolder"},{"command":"[[ extension_id ]].context.json","group":"9_context@5","when":"resourceExtname == .json"}]{% endif %}
+{% if context_menus %}, "editor/context":[{"command":"[[ extension_id ]].context.editor","group":"9_context@1"},{"command":"[[ extension_id ]].context.text","group":"9_context@2","when":"editorHasSelection"}]{% endif %}
+{% if context_menus %}, "editor/title/context":[{"command":"[[ extension_id ]].context.tab","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "editor/lineNumber/context":[{"command":"[[ extension_id ]].context.line","group":"9_context@1"}]{% endif %}
 {# context menus #}
 }{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
