@@ -12,8 +12,8 @@ export async function screenshots(root:string,dir:string):Promise<void>{
  const id="[[ extension_id ]]";
  const ui=await connect(process.env.SCREENSHOT_CDP_PORT!);
  const command=(name:string,...args:unknown[])=>vscode.commands.executeCommand(name,...args);
- const open=async(name:string)=>vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(resolve(root,"examples",name))));
  const uri=(name:string)=>vscode.Uri.file(resolve(root,"examples",name));
+ const open=async(name:string)=>vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri(name)));
  const results:{name:string;ok:boolean;error?:string}[]=[];
  const theme=vscode.workspace.getConfiguration("workbench");
  const previousTheme=theme.inspect<string>("colorTheme")?.globalValue;
@@ -52,7 +52,7 @@ export async function screenshots(root:string,dir:string):Promise<void>{
    {% if native_ui %}
    await scene("06-editor-toolbar",async()=>{await open("demo.recipe.md");await ui.bounds(".editor-actions");});
    {% endif %}
-   await scene("07-settings",async()=>{await command("workbench.action.openSettings","@ext:[[ publisher ]].[[ extension_id ]]");await ui.bounds(".settings-editor");});
+   await scene("07-settings",async()=>{await command("workbench.action.openSettings","@ext:[[ publisher ]]."+id);await ui.bounds(".settings-editor");});
    {% if webview %}
    await scene("08-webview-dark",async()=>{await theme.update("colorTheme","Dark Modern",vscode.ConfigurationTarget.Global);await command(id+".dashboard");await ui.bounds(".webview");});
    await scene("09-webview-light",async()=>{await theme.update("colorTheme","Light Modern",vscode.ConfigurationTarget.Global);await delay(600);assert.equal(vscode.window.activeColorTheme.kind,vscode.ColorThemeKind.Light);await ui.bounds(".webview");});

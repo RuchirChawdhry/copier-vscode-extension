@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import assert from "node:assert/strict";
 import { screenshots } from "./screenshots";
-import { resolve } from "node:path";
+{% if context_menus %}import { resolve } from "node:path";{% endif %}
 export async function run():Promise<void>{
  const extension=vscode.extensions.getExtension("[[ publisher ]].[[ extension_id ]]");
  assert.ok(extension,"Extension is installed");
