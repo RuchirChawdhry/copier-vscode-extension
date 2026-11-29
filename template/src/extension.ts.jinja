@@ -3,6 +3,7 @@ import { id, initialize } from "./core";
 {% if native_ui %}import { register as native } from "./native";{% endif %}
 {% if native_ui %}import { register as interactions } from "./interactions";{% endif %}
 {% if webview %}import { register as dashboard } from "./dashboard";{% endif %}
+{% if custom_editor %}import { register as editors } from "./editors";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -13,6 +14,7 @@ export function activate(context: vscode.ExtensionContext): void {
   {% if native_ui %}  native(context);{% endif %}
 {% if native_ui %}  interactions(context);{% endif %}
 {% if webview %}  dashboard(context);{% endif %}
+{% if custom_editor %}  editors(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }

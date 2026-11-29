@@ -40,6 +40,7 @@
 {% if native_ui %}, "menus": {"explorer/context":[{"command":"[[ extension_id ]].select","group":"navigation"}],"editor/context":[{"command":"[[ extension_id ]].prompt"}],"terminal/context":[{"command":"[[ extension_id ]].prompt"}],"editor/title":[{"command":"[[ extension_id ]].prompt","group":"navigation"}],"view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree","group":"navigation"}],"view/item/context":[{"command":"[[ extension_id ]].select","when":"view == [[ extension_id ]].tree","group":"inline"}]}{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
 {% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]}]}]{% endif %}
+{% if custom_editor %}, "customEditors": [{"viewType":"[[ extension_id ]].json","displayName":"Visual JSON","selector":[{"filenamePattern":"*.example.json"}],"priority":"option"},{"viewType":"[[ extension_id ]].binary","displayName":"Hex Viewer","selector":[{"filenamePattern":"*.bin"}],"priority":"option"}]{% endif %}
 {# contributions #}
   }
 }
