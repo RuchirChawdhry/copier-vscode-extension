@@ -20,6 +20,21 @@ export async function run():Promise<void>{
  assert.ok(allCommands.includes("workbench.view.extension.[[ extension_id ]]-panel"),"Panel container registered");
  {% endif %}
  for(const command of extension.packageJSON.contributes.commands as {command:string}[])assert.ok(commands.includes(command.command),command.command);
+ {% if context_menus %}
+ const prefix = "[[ extension_id ]].context.";
+ const uri = vscode.Uri.file(resolve(extension.extensionPath, "examples", "example.example.json"));
+ const other = vscode.Uri.file(resolve(extension.extensionPath, "examples", "demo.recipe.md"));
+ assert.deepEqual(await vscode.commands.executeCommand(prefix + "resource", uri), [{uri:uri.toString(),scheme:uri.scheme}]);
+ assert.deepEqual(await vscode.commands.executeCommand(prefix + "selection", uri, [uri, other]), [[{uri:uri.toString(),scheme:uri.scheme},{uri:other.toString(),scheme:other.scheme}]]);
+ assert.deepEqual(await vscode.commands.executeCommand(prefix + "inspect", {label:"Workspace"}), [{label:"Workspace",keys:["label"]}]);
+ assert.equal(await vscode.commands.executeCommand(prefix + "toggle"), false);
+ assert.equal(await vscode.commands.executeCommand(prefix + "toggle"), true);
+ const editor = await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({content:"example context",language:"plaintext"}));
+ editor.selection = new vscode.Selection(0,0,0,7);
+ assert.equal(await vscode.commands.executeCommand(prefix + "text"),"example");
+ assert.equal(await vscode.commands.executeCommand(prefix + "copyUri",uri),uri.toString());
+ await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+ {% endif %}
  {% if virtual_filesystem %}
  const source=vscode.Uri.parse("[[ extension_id ]]-memory:/rename-source.txt");
  const target=vscode.Uri.parse("[[ extension_id ]]-memory:/rename-target.txt");
