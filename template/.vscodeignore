@@ -1,0 +1,11 @@
+**/*
+!dist/
+!dist/extension.js
+!dist/webview/
+!dist/webview/**
+!resources/
+!resources/**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE

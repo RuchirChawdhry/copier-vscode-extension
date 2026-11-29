@@ -1,8 +1,7 @@
 version: '3'
 tasks:
   setup:
-    cmds:
-      - pnpm install
+    cmds: [pnpm install]
   dev:
     cmds: [pnpm dev]
   build:
@@ -15,6 +14,17 @@ tasks:
     cmds: [pnpm fix]
   test:
     cmds: [pnpm test]
+  test:integration:
+    cmds: [pnpm test:integration]
+  test:all:
+    cmds: [pnpm test:all]
+  package:
+    cmds: [pnpm package]
+  install:
+    deps: [package]
+    cmds: [pnpm install:local]
+  uninstall:
+    cmds: [pnpm uninstall:local]
   doctor:
     cmds: [pnpm doctor]
   doctor:json:
