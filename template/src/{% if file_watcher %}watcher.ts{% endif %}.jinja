@@ -1,0 +1,11 @@
+import * as vscode from "vscode";
+import { id } from "./core";
+export function register(context:vscode.ExtensionContext):void {
+ const paths=new Set<string>();
+ const pattern="**/*.{ts,json,md,yml,yaml}";
+ const watcher=vscode.workspace.createFileSystemWatcher(pattern);
+ const add=(uri:vscode.Uri)=>{paths.add(uri.toString());};
+ const remove=(uri:vscode.Uri)=>{paths.delete(uri.toString());};
+ context.subscriptions.push(watcher,watcher.onDidCreate(add),watcher.onDidChange(add),watcher.onDidDelete(remove),vscode.commands.registerCommand(id+".index",async()=>{const chosen=await vscode.window.showQuickPick([...paths].sort());if(chosen)await vscode.window.showTextDocument(vscode.Uri.parse(chosen));}));
+ void vscode.workspace.findFiles(pattern,"**/node_modules/**").then(uris=>uris.forEach(add));
+}
