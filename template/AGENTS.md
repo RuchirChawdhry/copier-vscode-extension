@@ -11,3 +11,6 @@
 - Run task typecheck, task lint, task test:all and task package before completion.
 - Do not claim visual or host verification without evidence.
 - Follow ASD-STE100 documentation style.
+
+- For native context menus, declare commands and menu entries in package.json. Use when clauses and command enablement. Keep context-specific handlers small and return testable results.
+- When context menus are enabled, see docs/context-menus.md. Do not use workbench internals in extension runtime code. Screenshot automation is test-only.
