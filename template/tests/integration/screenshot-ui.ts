@@ -76,5 +76,17 @@ export async function connect(port: string) {
     await send("Input.dispatchKeyEvent",{type:"rawKeyDown",key,code:key,windowsVirtualKeyCode:vk,modifiers:shift?8:0});
     await send("Input.dispatchKeyEvent",{type:"keyUp",key,code:key,windowsVirtualKeyCode:vk,modifiers:shift?8:0});
   }
-  return {bounds,click,hover,escape,keys,clientPoint,visibleLabels,close:()=>socket.close()};
+  async function type(text:string):Promise<void>{await send("Input.insertText",{text});}
+  async function drag(selector:string,source:string,target:string):Promise<void>{
+    const a=await bounds(selector,source),b=await bounds(selector,target);
+    const x=a.x+a.width/2,y=a.y+a.height/2,tx=b.x+b.width/2,ty=b.y+b.height/2;
+    await send("Input.dispatchMouseEvent",{type:"mouseMoved",x,y});
+    await send("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",buttons:1,clickCount:1});
+    for(let step=1;step<=12;step++){
+      await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:x+(tx-x)*step/12,y:y+(ty-y)*step/12,button:"left",buttons:1});
+      await delay(40);
+    }
+    await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:tx,y:ty,button:"left",buttons:0,clickCount:1});
+  }
+  return {bounds,click,hover,escape,keys,clientPoint,visibleLabels,type,drag,close:()=>socket.close()};
 }

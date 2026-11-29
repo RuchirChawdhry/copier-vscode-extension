@@ -8,6 +8,10 @@ on:
       - 'template/tests/integration/screenshots.ts.jinja'
       - 'template/tests/integration/screenshot-ui.ts'
       - '.github/release-version'
+  pull_request:
+    paths:
+      - 'template/**'
+      - '.github/workflows/screenshots.yml'
 permissions:
   contents: read
 concurrency:
