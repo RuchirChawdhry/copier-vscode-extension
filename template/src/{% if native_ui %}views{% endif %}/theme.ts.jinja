@@ -1,0 +1,15 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export function themeKind(kind:vscode.ColorThemeKind):string{
+  switch(kind){
+    case vscode.ColorThemeKind.Light:return "Light";
+    case vscode.ColorThemeKind.Dark:return "Dark";
+    case vscode.ColorThemeKind.HighContrast:return "High contrast";
+    case vscode.ColorThemeKind.HighContrastLight:return "High contrast light";
+  }
+}
+export function registerTheme(context:vscode.ExtensionContext):void{
+  const log=vscode.window.createOutputChannel(id+" Theme",{log:true});
+  context.subscriptions.push(log,vscode.window.onDidChangeActiveColorTheme(theme=>log.info("Theme changed",themeKind(theme.kind))),vscode.commands.registerCommand(id+".theme",()=>themeKind(vscode.window.activeColorTheme.kind)));
+}

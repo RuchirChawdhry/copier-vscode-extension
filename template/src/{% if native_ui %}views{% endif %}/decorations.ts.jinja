@@ -20,8 +20,8 @@ export function registerDecorations(context:vscode.ExtensionContext):void{
   const type=vscode.window.createTextEditorDecorationType({
     isWholeLine:true,backgroundColor:new vscode.ThemeColor("editor.selectionHighlightBackground"),
     overviewRulerColor:new vscode.ThemeColor("editorOverviewRuler.infoForeground"),overviewRulerLane:vscode.OverviewRulerLane.Right,
-    gutterIconPath:vscode.Uri.joinPath(context.extensionUri,"resources","marker.svg"),gutterIconSize:"contain",
-    after:{contentText:"  • marked",color:new vscode.ThemeColor("editorCodeLens.foreground")}
+    dark:{gutterIconPath:vscode.Uri.joinPath(context.extensionUri,"resources","marker.svg")},light:{gutterIconPath:vscode.Uri.joinPath(context.extensionUri,"resources","marker-light.svg")},gutterIconSize:"contain",
+    after:{contentText:"  • marked",color:new vscode.ThemeColor(id+".markedLine")}
   });
   context.subscriptions.push(type,vscode.commands.registerCommand(id+".decorateEditor",()=>{
     const editor=vscode.window.activeTextEditor;

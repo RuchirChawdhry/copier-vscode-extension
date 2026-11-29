@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { id } from "./core";
+import { registerTheme } from "./views/theme";
 import { registerDecorations } from "./views/decorations";
 import { registerEditor } from "./commands/editor";
 import { registerFeedback } from "./commands/feedback";
@@ -9,6 +10,7 @@ export function register(context:vscode.ExtensionContext):void {
  registerFeedback(context);
  registerEditor(context);
  registerDecorations(context);
+ registerTheme(context);
  context.subscriptions.push(vscode.commands.registerCommand(id+".prompt",async()=>{
  const value=await vscode.window.showInputBox({prompt:"Enter a value",validateInput:v=>v.trim()?undefined:"Enter a value"});
  if(value===undefined)return;

@@ -85,6 +85,7 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].markResource","title":"[[ extension_id ]]: Toggle file decoration","icon":"$(tag)"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].decorateEditor","title":"[[ extension_id ]]: Mark active line"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].clearDecorations","title":"[[ extension_id ]]: Clear editor marks"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].theme","title":"[[ extension_id ]]: Inspect active theme"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
@@ -122,6 +123,7 @@
 {% if notebook %}, "notebooks": [{"type":"[[ extension_id ]].notebook","displayName":"Shell notebook","selector":[{"filenamePattern":"*.shellnb"}]}]{% endif %}
 {% if notebook %}, "notebookRenderer": [{"id":"[[ extension_id ]].renderer","displayName":"JSON renderer","mimeTypes":["application/vnd.example.result+json"],"entrypoint":"resources/renderer.js"}]{% endif %}
 {% if context_menus %}, "submenus":[{"id":"[[ extension_id ]].context.resources","label":[[ project_name | tojson ]]},{"id":"[[ extension_id ]].context.workspace","label":"Workspace"}]{% endif %}
+{% if native_ui %}, "colors":[{"id":"[[ extension_id ]].markedLine","description":"Example marked line foreground","defaults":{"dark":"#75BEFF","light":"#005A9E","highContrast":"#FFFFFF","highContrastLight":"#000000"}}]{% endif %}
 {# contributions #}
   }
 }
