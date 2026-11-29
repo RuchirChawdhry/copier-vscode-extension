@@ -1,0 +1,22 @@
+import * as vscode from "vscode";
+import { id } from "../core";
+
+export function registerFeedback(context:vscode.ExtensionContext):void{
+  const left=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,50);
+  const right=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right,50);
+  left.command=id+".select";right.command=id+".prompt";
+  function refresh():void{
+    const folders=vscode.workspace.workspaceFolders?.length??0;
+    left.text="$(folder) "+folders+" workspace folders";
+    left.tooltip=new vscode.MarkdownString("**Workspace** — "+folders+" folders");
+    const editor=vscode.window.activeTextEditor;
+    const errors=editor?vscode.languages.getDiagnostics(editor.document.uri).filter(d=>d.severity===vscode.DiagnosticSeverity.Error).length:0;
+    right.text=editor?"$(symbol-text) "+editor.document.languageId+" · "+(editor.selection.active.line+1):"$(info) No active editor";
+    right.tooltip=errors+" editor errors";
+    right.backgroundColor=errors?new vscode.ThemeColor("statusBarItem.errorBackground"):undefined;
+    left.backgroundColor=folders?undefined:new vscode.ThemeColor("statusBarItem.warningBackground");
+    left.show();right.show();
+  }
+  context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
+  refresh();
+}
