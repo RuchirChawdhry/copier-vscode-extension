@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { id } from "../../core";
 import { renderWorkspace } from "./workspace";
 import { renderEditor } from "./editor";
+import { registerOperation } from "./progress";
 import { registerActions } from "../../commands/statusbar";
 
 export function register(context:vscode.ExtensionContext):void {
@@ -11,6 +12,8 @@ export function register(context:vscode.ExtensionContext):void {
   left.command=id+".statusBar.launcher";
   right.command={command:id+".statusBar.inspect",title:"Inspect editor",arguments:["editor"]};
   registerActions(context);
+  const operation=registerOperation(context);
+  operation.setVisible(true);
   function refresh():void {renderWorkspace(left);renderEditor(right);left.show();if(vscode.window.activeTextEditor)right.show();else right.hide();}
   context.subscriptions.push(left,right,vscode.workspace.onDidChangeWorkspaceFolders(refresh),vscode.window.onDidChangeActiveTextEditor(refresh),vscode.window.onDidChangeTextEditorSelection(refresh),vscode.languages.onDidChangeDiagnostics(refresh));
   refresh();
