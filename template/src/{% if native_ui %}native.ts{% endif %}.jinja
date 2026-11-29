@@ -12,6 +12,7 @@ export function register(context:vscode.ExtensionContext):void {
    }));
  };
  track(tree);track(info);
+ tree.badge={value:provider.roots.length,tooltip:"Root groups"};
  context.subscriptions.push(log,vscode.commands.registerCommand(id+".revealTree",async()=>{const root=provider.roots[0]!;const child=(await provider.getChildren(root))[0];await tree.reveal(child??root,{expand:2,select:true,focus:true});return child?.label??root.label;}));
  const status=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
  status.text="$(check) "+id;status.command=id+".select";status.show();
