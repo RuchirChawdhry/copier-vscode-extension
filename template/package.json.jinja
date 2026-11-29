@@ -77,6 +77,8 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].revealResource","title":"[[ extension_id ]]: Reveal active resource"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].copyResource","title":"[[ extension_id ]]: Copy active resource URI"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].openExternal","title":"[[ extension_id ]]: Open VS Code API reference"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].beside","title":"[[ extension_id ]]: Open editor beside"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].diff","title":"[[ extension_id ]]: Compare two files"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}

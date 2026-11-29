@@ -21,6 +21,18 @@ export function registerEditor(context:vscode.ExtensionContext):void{
       const editor=await navigate(target,line??0,column??0);
       return {uri:target.toString(),line:editor.selection.active.line,column:editor.selection.active.character};
     }),
+    vscode.commands.registerCommand(id+".beside",async()=>{
+      const document=vscode.window.activeTextEditor?.document;
+      if(document)await vscode.window.showTextDocument(document,{viewColumn:vscode.ViewColumn.Beside});
+    }),
+    vscode.commands.registerCommand(id+".diff",async(left?:vscode.Uri,right?:vscode.Uri)=>{
+      if(!left||!right){
+        const selected=await vscode.window.showOpenDialog({canSelectMany:true,canSelectFiles:true,openLabel:"Select two files"});
+        if(selected?.length!==2)return;
+        [left,right]=selected;
+      }
+      await vscode.commands.executeCommand("vscode.diff",left,right,"Resource comparison");
+    }),
     vscode.commands.registerCommand(id+".tabs",()=>{
       const tabs=vscode.window.tabGroups.all.flatMap(group=>group.tabs.map(tab=>({label:tab.label,active:tab.isActive,dirty:tab.isDirty,pinned:tab.isPinned})));
       log.info("Open tabs",tabs);log.show(true);return tabs;
