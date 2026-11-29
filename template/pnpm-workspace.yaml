@@ -2,5 +2,3 @@ allowBuilds:
   esbuild: true
   '@vscode/vsce-sign': false
   keytar: false
-  typescript: true
-  '@typescript/native': true
