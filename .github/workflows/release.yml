@@ -1,11 +1,12 @@
 name: Release template
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['.github/release-version']
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: Screenshot publication commit
+        description: Optional exact release revision
         required: false
         type: string
 permissions:
@@ -40,7 +41,7 @@ jobs:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           if [[ -n "$EXPECTED_SHA" && "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
-            echo "::error::Release revision differs from the screenshot publication commit."
+            echo "::error::Release revision differs from the requested commit."
             exit 1
           fi
           python - <<'PY'
