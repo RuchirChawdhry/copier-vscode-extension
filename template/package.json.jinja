@@ -70,6 +70,11 @@
 {% if context_menus and notebook %}, "notebook/cell/title":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1","when":"notebookType == [[ extension_id ]].notebook"}]{% endif %}
 {% if context_menus and testing_provider %}, "testing/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
 {% if context_menus and testing_provider %}, "testing/item/result":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "scm/resourceState/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "scm/resourceFolder/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "scm/resourceGroup/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "timeline/item/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
+{% if context_menus %}, "extension/context":[{"command":"[[ extension_id ]].context.inspect","group":"9_context@1"}]{% endif %}
 {# context menus #}
 }{% endif %}
 {% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
