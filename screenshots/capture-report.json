@@ -1,0 +1,114 @@
+[
+  {
+    "name": "01-overview",
+    "ok": true
+  },
+  {
+    "name": "02-activity-bar",
+    "ok": true
+  },
+  {
+    "name": "03-command-palette",
+    "ok": true
+  },
+  {
+    "name": "04-quick-pick",
+    "ok": true
+  },
+  {
+    "name": "05-context-menu",
+    "ok": true
+  },
+  {
+    "name": "06-editor-toolbar",
+    "ok": true
+  },
+  {
+    "name": "07-settings",
+    "ok": true
+  },
+  {
+    "name": "08-webview-dark",
+    "ok": true
+  },
+  {
+    "name": "09-webview-light",
+    "ok": true
+  },
+  {
+    "name": "10-custom-editor",
+    "ok": true
+  },
+  {
+    "name": "11-language-features",
+    "ok": true
+  },
+  {
+    "name": "12-terminal",
+    "ok": true
+  },
+  {
+    "name": "13-task-provider",
+    "ok": true
+  },
+  {
+    "name": "14-notebook",
+    "ok": true
+  },
+  {
+    "name": "15-testing",
+    "ok": true
+  },
+  {
+    "name": "16-bottom-panel",
+    "ok": true
+  },
+  {
+    "name": "17-virtual-filesystem",
+    "ok": true
+  },
+  {
+    "name": "18-walkthrough",
+    "ok": true
+  },
+  {
+    "name": "19-context-editor",
+    "ok": true
+  },
+  {
+    "name": "20-context-editor-tab",
+    "ok": true
+  },
+  {
+    "name": "21-context-editor-line",
+    "ok": true
+  },
+  {
+    "name": "22-context-terminal",
+    "ok": true
+  },
+  {
+    "name": "23-context-terminal-tab",
+    "ok": true
+  },
+  {
+    "name": "24-context-tree",
+    "ok": true
+  },
+  {
+    "name": "25-context-webview",
+    "ok": true
+  },
+  {
+    "name": "26-context-testing",
+    "ok": true
+  },
+  {
+    "name": "27-context-submenu",
+    "ok": true
+  },
+  {
+    "name": "28-context-multiselect",
+    "ok": true
+  }
+]
