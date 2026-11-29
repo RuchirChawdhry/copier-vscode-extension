@@ -31,13 +31,13 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: workbench-screenshots
-          path: screenshots
+          path: ${{ runner.temp }}/workbench-screenshots
       - name: Commit screenshots
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git rm --ignore-unmatch screenshots/03-dashboard.png
-          git add screenshots/*.png screenshots/capture-report.json
+          python scripts/screenshot_gallery.py --publish "$RUNNER_TEMP/workbench-screenshots"
+          git add screenshots
           if ! git diff --cached --quiet; then
             git commit -m 'docs(screenshots): refresh workbench captures'
             git push origin HEAD:main
