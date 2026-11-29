@@ -5,6 +5,14 @@ export function register(context:vscode.ExtensionContext):void {
  const provider=new WorkspaceTree();
  const tree=vscode.window.createTreeView(id+".tree",{treeDataProvider:provider,canSelectMany:true});
  const info=vscode.window.createTreeView(id+".info",{treeDataProvider:provider,canSelectMany:true});
+ const log=vscode.window.createOutputChannel(id+" Views",{log:true});
+ const track=(view:vscode.TreeView<Node>)=>{
+   context.subscriptions.push(view.onDidChangeSelection(e=>log.info("Selection",e.selection.map(node=>node.label))),view.onDidChangeVisibility(e=>log.info("Visibility",e.visible)),view.onDidChangeCheckboxState(e=>{
+     for(const [node,state] of e.items){if(state===vscode.TreeItemCheckboxState.Checked)provider.checked.add(node);else provider.checked.delete(node);}
+   }));
+ };
+ track(tree);track(info);
+ context.subscriptions.push(log,vscode.commands.registerCommand(id+".revealTree",async()=>{const root=provider.roots[0]!;const child=(await provider.getChildren(root))[0];await tree.reveal(child??root,{expand:2,select:true,focus:true});return child?.label??root.label;}));
  const status=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
  status.text="$(check) "+id;status.command=id+".select";status.show();
  context.subscriptions.push(provider,tree,info,status,vscode.workspace.onDidChangeWorkspaceFolders(()=>provider.refresh()),vscode.commands.registerCommand(id+".refresh",(node?:Node)=>provider.refresh(node)),vscode.commands.registerCommand(id+".select",async(label?:string|Node)=>{const picked=typeof label==="object"?label.label:label??await vscode.window.showQuickPick(["Workspace","Commands","Diagnostics"]);if(picked)void vscode.window.showInformationMessage(picked);}));

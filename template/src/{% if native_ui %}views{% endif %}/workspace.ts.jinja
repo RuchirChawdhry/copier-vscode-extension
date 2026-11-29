@@ -6,10 +6,12 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Disp
   private readonly changes = new vscode.EventEmitter<Node | undefined>();
   readonly onDidChangeTreeData = this.changes.event;
   readonly roots: Node[] = [{label:"Workspace",directory:true},{label:"Commands",directory:true},{label:"Diagnostics",directory:true}];
+  readonly checked = new Set<Node>();
   private readonly children = new Map<Node,Node[]>();
 
   refresh(node?: Node): void {
     if (node) this.children.delete(node); else this.children.clear();
+    if(!node) this.checked.clear();
     this.changes.fire(node);
   }
   getParent(node: Node): Node | undefined { return node.parent; }
@@ -34,6 +36,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Node>, vscode.Disp
   getTreeItem(node: Node): vscode.TreeItem {
     const item = new vscode.TreeItem(node.label,node.directory?vscode.TreeItemCollapsibleState.Collapsed:vscode.TreeItemCollapsibleState.None);
     item.contextValue="example";
+    if(node.uri&&!node.directory) item.checkboxState=this.checked.has(node)?vscode.TreeItemCheckboxState.Checked:vscode.TreeItemCheckboxState.Unchecked;
     item.resourceUri=node.uri;
     if(node.uri&&!node.directory) item.command={command:"vscode.open",title:"Open resource",arguments:[node.uri]};
     return item;
