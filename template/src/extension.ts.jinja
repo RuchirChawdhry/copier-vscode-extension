@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { id, initialize } from "./core";
 {% if native_ui %}import { register as native } from "./native";{% endif %}
+{% if native_ui %}import { register as interactions } from "./interactions";{% endif %}
 {# imports #}
 export function activate(context: vscode.ExtensionContext): void {
   const log = initialize(context);
@@ -9,6 +10,7 @@ export function activate(context: vscode.ExtensionContext): void {
     void vscode.window.showInformationMessage("Hello from "+id);
   }));
   {% if native_ui %}  native(context);{% endif %}
+{% if native_ui %}  interactions(context);{% endif %}
 {# registration #}
   log.info("Activated", {durationMs:performance.now()-start});
 }

@@ -1,0 +1,9 @@
+import * as vscode from "vscode";
+import { id } from "./core";
+export function register(context:vscode.ExtensionContext):void {
+ context.subscriptions.push(vscode.commands.registerCommand(id+".prompt",async()=>{
+ const value=await vscode.window.showInputBox({prompt:"Enter a value",validateInput:v=>v.trim()?undefined:"Enter a value"});
+ if(value===undefined)return;
+ await vscode.window.withProgress({location:vscode.ProgressLocation.Notification,title:"Processing",cancellable:true},async(progress,token)=>{progress.report({increment:100});if(!token.isCancellationRequested) await vscode.window.showInformationMessage(value);});
+ }));
+}

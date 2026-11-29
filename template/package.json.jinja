@@ -30,10 +30,14 @@
   },
   "contributes": {
     "commands": [{"command":"[[ extension_id ]].hello","title":"[[ extension_id ]]: Hello"}{% if native_ui %}, {"command":"[[ extension_id ]].refresh","title":"[[ extension_id ]]: Refresh"},{"command":"[[ extension_id ]].select","title":"[[ extension_id ]]: Select item"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].prompt","title":"[[ extension_id ]]: Enter value"}{% endif %}
 {# commands #}]
     , "configuration": {"title":"[[ project_name ]]","properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]].activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]].panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
 {% if native_ui %}, "views": {"[[ extension_id ]].activity":[{"id":"[[ extension_id ]].tree","name":"Project"}],"[[ extension_id ]].panel":[{"id":"[[ extension_id ]].info","name":"Project information"}]}{% endif %}
+{% if native_ui %}, "menus": {"explorer/context":[{"command":"[[ extension_id ]].select","group":"navigation"}],"editor/context":[{"command":"[[ extension_id ]].prompt"}],"terminal/context":[{"command":"[[ extension_id ]].prompt"}],"editor/title":[{"command":"[[ extension_id ]].prompt","group":"navigation"}],"view/title":[{"command":"[[ extension_id ]].refresh","when":"view == [[ extension_id ]].tree","group":"navigation"}],"view/item/context":[{"command":"[[ extension_id ]].select","when":"view == [[ extension_id ]].tree","group":"inline"}]}{% endif %}
+{% if native_ui %}, "keybindings": [{"command":"[[ extension_id ]].prompt","key":"ctrl+alt+shift+p","mac":"cmd+alt+shift+p"}]{% endif %}
+{% if native_ui %}, "walkthroughs": [{"id":"[[ extension_id ]].start","title":"Getting started","description":"Explore extension capabilities","steps":[{"id":"hello","title":"Run a command","description":"[Say hello](command:[[ extension_id ]].hello)","media":{"markdown":"resources/welcome.md"},"completionEvents":["onCommand:[[ extension_id ]].hello"]}]}]{% endif %}
 {# contributions #}
   }
 }
