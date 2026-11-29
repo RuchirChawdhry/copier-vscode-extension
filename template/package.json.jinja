@@ -65,6 +65,10 @@
 {% if native_ui %}, {"command":"[[ extension_id ]].openFolder","title":"[[ extension_id ]]: Choose folder"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].saveDestination","title":"[[ extension_id ]]: Choose save destination"}{% endif %}
 {% if native_ui %}, {"command":"[[ extension_id ]].filterTree","title":"[[ extension_id ]]: Filter tree","icon":"$(filter)"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].notify","title":"[[ extension_id ]]: Show notification"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].warn","title":"[[ extension_id ]]: Show warning"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].error","title":"[[ extension_id ]]: Show error"}{% endif %}
+{% if native_ui %}, {"command":"[[ extension_id ]].confirm","title":"[[ extension_id ]]: Confirm operation"}{% endif %}
 {# commands #}]
     , "configuration": {"title":[[ project_name | tojson ]],"properties":{"[[ extension_id ]].enabled":{"type":"boolean","default":true,"description":"Enable extension features."}}}
 {% if native_ui %}, "viewsContainers": {"activitybar":[{"id":"[[ extension_id ]]-activity","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"panel":[{"id":"[[ extension_id ]]-panel","title":"[[ extension_id ]]","icon":"resources/icon.svg"}],"secondarySidebar":[{"id":"[[ extension_id ]]-secondary","title":"[[ extension_id ]]","icon":"resources/icon.svg"}]}{% endif %}
