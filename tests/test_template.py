@@ -31,3 +31,13 @@ def test_recopy_preserves_unrelated_file(tmp_path):
     user_file.write_text("keep")
     run_copy(str(ROOT), tmp_path, defaults=True, vcs_ref="HEAD", overwrite=True)
     assert user_file.read_text() == "keep"
+
+@pytest.mark.parametrize("preset", ["native", "visual", "developer", "full"])
+def test_view_containers(tmp_path, preset):
+    run_copy(str(ROOT), tmp_path, data={"preset": preset}, defaults=True, vcs_ref="HEAD")
+    pkg = json.loads((tmp_path / "package.json").read_text())
+    contributes = pkg["contributes"]
+    for containers in contributes["viewsContainers"].values():
+        for container in containers:
+            assert all(c.isalnum() or c in "_-" for c in container["id"])
+            assert container["id"] in contributes["views"]
