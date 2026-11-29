@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Independent native Status Bar integration, stable item IDs, configurable indicators, rich tooltips and feature-aware launcher.
+- Cancellable operations, state examples, temporary messages, task and terminal activity, and notebook cell actions.
+- Native event-driven updates, feature contract tests and Status Bar recipes.
+- 12 additional manual WinApp screenshot scenarios; existing 44 images retained until capture.
+
 ## 0.3.2
 
 - Run regular and release validation on Ubuntu; reserve Windows for manual WinApp screenshot capture.
