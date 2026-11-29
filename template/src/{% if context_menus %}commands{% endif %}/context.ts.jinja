@@ -30,5 +30,6 @@ export function register(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.line", (arg: unknown) => inspect(arg, vscode.window.activeTextEditor?.selection.active.line)));
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.tab", (uri: unknown) => inspect(uri)));
   context.subscriptions.push(vscode.commands.registerCommand(id + ".context.webview", (arg: unknown) => inspect(arg)));
+  context.subscriptions.push(vscode.commands.registerCommand(id + ".context.workspace", () => inspect(vscode.workspace.workspaceFolders?.map(folder => folder.uri))));
   context.subscriptions.push(report, vscode.commands.registerCommand(id + ".context.inspect", inspect));
 }
